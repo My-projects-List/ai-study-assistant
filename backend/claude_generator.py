@@ -19,7 +19,7 @@ MODE = "claude+ollama"
 
 OLLAMA_MODEL  = "qwen2.5:3b"
 OLLAMA_URL    = "http://localhost:11434/api/generate"
-CLAUDE_MODEL  = "claude-haiku-4-5-20251001"
+CLAUDE_MODEL  = "claude-haiku-5-5"
 
 # Per-phase backends (only used when MODE = "claude+ollama")
 PHASE1_BACKEND = "claude"   # 7-tabs: Claude Haiku, falls back to Ollama on error
@@ -478,13 +478,19 @@ Output EXACTLY 7 sections in this order. Each section MUST start with <TAB:name>
 {{"location": "vivid memorable location", "rooms": [{{"name": "room name", "concepts": ["concept1", "concept2"], "anchor": "what you sense here", "absurd_element": "memorable weird detail"}}]}}
 </TAB:memory_palace>
 
+Grounding (most important):
+- Every fact in the cheat sheet, flashcards and quiz must come from the Content below.
+- Do not add names, dates, numbers, products or claims that the Content does not contain, even if you know them.
+- If the Content has few numbers, test concepts and trade-offs instead of inventing figures.
+- A quiz answer may combine facts from the Content, but must not need outside knowledge.
+
 Hard requirements:
 - cheat_sheet: 8-10 bullets, emphasis=true for the 3 most critical only
 - cheat_sheet.numbers_to_remember: 3-5 concrete numbers/thresholds/formulas when the source contains them
 - mnemonics: at least 2 acronyms + 1 phrase
 - story: exactly 5 acts, act 5 must have is_twist=true with a genuine twist
-- flashcards: exactly 12 cards with specific numbers/facts
-- quiz: exactly 10 questions testing edge cases and numbers
+- flashcards: exactly 12 cards with specific facts from the Content
+- quiz: exactly 10 questions testing edge cases and the Content's numbers
 - visual_map.comparison_table: 5-8 rows; winner 0=first wins, 1=second wins, -1=tie
 - visual_map.decision_grid: 4-5 scenarios; color only "amber","blue","green","purple"
 - visual_map.key_concepts: 5-6 concepts; same color constraint
@@ -761,6 +767,7 @@ def _run_proc_with_retry(cli: str, prompt: str) -> str:
         proc = subprocess.Popen(
             [cli, *_CLI_FLAGS, "-p", prompt],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            env={**os.environ, "MAX_THINKING_TOKENS": "0"},
         )
         try:
             stdout, stderr = proc.communicate(timeout=600)
@@ -779,49 +786,74 @@ def _run_proc_with_retry(cli: str, prompt: str) -> str:
     raise RuntimeError("claude CLI failed with no output (the session may be busy). Try again.")
 
 
+_TAB_BLOCK_RE = re.compile(r'<TAB:(\w+)>(.*?)</TAB:\1>', re.DOTALL)
+
+
+def _iter_cli_text(proc: subprocess.Popen, errors: list):
+    """Yield chunks of model text from `claude -p --output-format stream-json`.
+
+    Plain `-p` output arrives only when the response is finished; stream-json with
+    partial messages delivers text deltas as they are generated, so tabs can be parsed
+    and shown one at a time. Error results (auth, usage limits) are collected in `errors`.
+    """
+    for raw in iter(proc.stdout.readline, ''):
+        try:
+            ev = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        kind = ev.get('type')
+        if kind == 'stream_event':
+            delta = ev.get('event', {}).get('delta', {})
+            if delta.get('type') == 'text_delta':
+                yield delta.get('text', '')
+        elif kind == 'result' and ev.get('is_error'):
+            errors.append(str(ev.get('result') or ev.get('error') or 'unknown CLI error'))
+
+
+def _parse_tab_json(raw: str):
+    raw = raw.strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+    start = min((i for i in (raw.find("{"), raw.find("[")) if i != -1), default=0)
+    obj, _ = json.JSONDecoder().raw_decode(raw[start:])  # ignore any text after the JSON value
+    return obj
+
+
 def _stream_tabs_thread(cli: str, prompt: str, result_q: queue.Queue) -> None:
     """Run the Claude CLI and emit each tab to result_q as soon as its </TAB:x> tag arrives.
 
-    This gives real progressive streaming: the cheat sheet appears ~10s in, not after the
-    whole response. Retries once on a silent failure, skipping tabs already sent.
+    Scans the accumulated text for complete <TAB:x>...</TAB:x> blocks, so it works
+    whatever the line layout. Retries once on a silent failure, skipping tabs already sent.
     """
     seen: set = set()  # persists across the retry
+    env = {**os.environ, "MAX_THINKING_TOKENS": "0"}  # no thinking: first tab in seconds
     for attempt in range(_CLI_ATTEMPTS):
         if attempt:
             print(f"[claude] stream: silent failure, retry {attempt}/{_CLI_ATTEMPTS - 1}")
             _time.sleep(_CLI_RETRY_WAIT_S)
         proc = subprocess.Popen(
-            [cli, *_CLI_FLAGS, "-p", prompt],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            [cli, *_CLI_FLAGS, "--output-format", "stream-json", "--verbose",
+             "--include-partial-messages", "-p", prompt],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
         )
-        current_tab: Optional[str] = None
-        buf: list[str] = []
-        head: list[str] = []  # first lines, to detect auth / limit messages
+        text, pos = '', 0
+        cli_errors: list[str] = []
         try:
-            for raw_line in iter(proc.stdout.readline, ''):
-                line = raw_line.rstrip('\n')
-                stripped = line.strip()
-                if len(head) < 20:
-                    head.append(stripped)
-                m = re.match(r'^<TAB:(\w+)>(.*)', stripped)
-                if m and current_tab is None:
-                    current_tab, buf = m.group(1), []
-                    if m.group(2):
-                        buf.append(m.group(2))
-                    continue
-                if current_tab and stripped == f'</TAB:{current_tab}>':
-                    raw_json = '\n'.join(buf).strip()
-                    if raw_json and current_tab not in seen:
-                        try:
-                            data = json.loads(raw_json)
-                            seen.add(current_tab)
-                            result_q.put(('tab', current_tab, data))
-                        except json.JSONDecodeError as e:
-                            print(f"[stream] JSON parse error in {current_tab}: {e}")
-                    current_tab, buf = None, []
-                    continue
-                if current_tab is not None:
-                    buf.append(line)
+            for chunk in _iter_cli_text(proc, cli_errors):
+                text += chunk
+                while (m := _TAB_BLOCK_RE.search(text, pos)):
+                    pos = m.end()
+                    tab = m.group(1)
+                    if tab in seen:
+                        continue
+                    try:
+                        data = _parse_tab_json(m.group(2))
+                    except json.JSONDecodeError as e:
+                        print(f"[stream] JSON parse error in {tab}: {e}")
+                        continue
+                    seen.add(tab)
+                    result_q.put(('tab', tab, data))
         except Exception as e:
             proc.kill()
             result_q.put(('error', str(e), None))
@@ -833,12 +865,13 @@ def _stream_tabs_thread(cli: str, prompt: str, result_q: queue.Queue) -> None:
             result_q.put(('done', None, None))
             return
         try:
-            _check_cli_output('\n'.join(head), err)
+            _check_cli_output('\n'.join(cli_errors), err)
         except RuntimeError as e:
             result_q.put(('error', str(e), None))
             return
-        if err:
-            result_q.put(('error', f"claude CLI failed (exit {proc.returncode}): {err[:500]}", None))
+        if err or cli_errors:
+            msg = err or '; '.join(cli_errors)
+            result_q.put(('error', f"claude CLI failed (exit {proc.returncode}): {msg[:500]}", None))
             return
     result_q.put(('error', "claude CLI returned no tabs (the session may be busy). Try again.", None))
 
@@ -893,9 +926,14 @@ async def _ollama_tabs(content: str, title: str) -> AsyncGenerator[tuple, None]:
     return
 
 
-async def _claude_tabs(content: str, title: str) -> AsyncGenerator[tuple, None]:
-    """Stream tabs from the Claude CLI as each one completes."""
+async def _claude_tabs(content: str, title: str, only: Optional[List[str]] = None) -> AsyncGenerator[tuple, None]:
+    """Stream tabs from the Claude CLI as each one completes (optionally only some tabs)."""
     prompt = build_streaming_prompt(content, title)
+    if only:
+        prompt += (
+            "\n\nIMPORTANT: output ONLY these tabs, in the same <TAB:name>...</TAB:name> format, "
+            f"with strictly valid JSON inside: {', '.join(only)}"
+        )
     cli = find_claude()
 
     async with _get_cli_global_lock():
@@ -931,17 +969,30 @@ async def generate_learning_content_streaming(
         async for item in _ollama_tabs(content, title):
             yield item
         return
-    sent = 0
+    got: set = set()
     try:
         async for item in _claude_tabs(content, title):
-            sent += 1
+            got.add(item[0])
             yield item
     except RuntimeError as e:
-        if MODE != "claude+ollama" or sent:
+        if MODE != "claude+ollama" or got:
             raise
         print(f"[llm] Claude failed ({e}), falling back to Ollama for '{title}'")
         async for item in _ollama_tabs(content, title):
             yield item
+        return
+    # A tab can be dropped when the model writes invalid JSON for it: ask once more,
+    # from the same source text, for just the missing tabs.
+    missing = [t for t in _ORDERED_TABS if t not in got]
+    if missing:
+        print(f"[llm] retrying missing tabs {missing} for '{title}'")
+        try:
+            async for item in _claude_tabs(content, title, only=missing):
+                if item[0] in missing and item[0] not in got:
+                    got.add(item[0])
+                    yield item
+        except RuntimeError as e:
+            print(f"[llm] missing-tab retry failed for '{title}': {e}")
 
 
 async def generate_learning_content(content: str, title: str, priority: bool = False) -> Dict[str, Any]:
