@@ -1,5 +1,7 @@
 # Study Bot
 
+[![CI](https://github.com/My-projects-List/ai-study-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/My-projects-List/ai-study-assistant/actions/workflows/ci.yml)
+
 Turn any PDF or text note into seven ways to study it: a cheat sheet, flashcards, a quiz, a visual map, a story,
 mnemonics and a memory palace. Ask follow-up questions about the material in an "Ask AI" tab.
 
@@ -57,7 +59,8 @@ What the eval found and what changed:
    for "specific numbers", which invited the model to supply its own. Fix: explicit grounding rules (only facts from the
    source; test concepts when the source has few numbers). Supported items went from 79% to 99%, with 220 items checked.
 
-Each row is a single run; expect a few points of variation between runs. Run it yourself:
+Each row is a single run; expect a few points of variation between runs. CI re-checks the saved outputs on every
+push (`evals/check_outputs.py`, no LLM calls). Run the full eval yourself:
 `backend/.venv/bin/python evals/run_eval.py --regen` (about 12 minutes, uses your Claude login).
 
 ## Design decisions
