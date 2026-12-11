@@ -100,3 +100,7 @@ samples/               An original sample note to try the app
   supported by the source text.
 - Single user, local only.
 - The Claude CLI must be installed on the machine that runs the backend.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
