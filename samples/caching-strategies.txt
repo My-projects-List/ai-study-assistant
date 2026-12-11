@@ -1,0 +1,21 @@
+Caching strategies for backend services (sample note for Study Bot)
+
+A cache keeps a copy of data closer to the code that reads it, so most reads skip the slow source of truth (usually a database). The hard part is not adding a cache, it is deciding when the copy is allowed to be wrong.
+
+1. Cache-aside (lazy loading). The application checks the cache first. On a miss it reads the database, writes the result into the cache with a time to live (TTL), and returns it. Only data that is actually requested gets cached. Risk: the first request after expiry is slow, and many requests can miss at once (a cache stampede). Fix: add jitter to TTLs and let one request rebuild a hot key while others wait.
+
+2. Read-through. The cache itself loads from the database on a miss, so application code only talks to the cache. Same trade-offs as cache-aside, but the loading logic lives in one place.
+
+3. Write-through. Every write goes to the cache and the database in the same request. Reads are always fresh, but every write pays two round trips, and data that is never read still fills the cache.
+
+4. Write-behind (write-back). Writes go to the cache and are flushed to the database later in batches. Very fast writes and fewer database calls. Risk: if the cache node dies before the flush, those writes are lost. Use it only for data you can afford to lose or rebuild, like view counters.
+
+5. Refresh-ahead. The cache reloads popular keys shortly before they expire, so users rarely see a miss. Works well for predictable hot keys such as a home page feed; wastes work on keys nobody asks for again.
+
+Invalidation. When the source changes, either delete the cached key (simple and safe: the next read reloads it) or update it in place (fresher, but two writers can race and leave an old value). Most teams delete on write and rely on TTLs as a safety net.
+
+Eviction. When memory is full the cache must drop something. LRU drops the least recently used key and suits most workloads. LFU drops the least frequently used key and protects long-term favorites. TTL-only eviction is predictable but can keep cold data around.
+
+Numbers to remember. A Redis read inside the same data center takes well under a millisecond, while a database query often takes several milliseconds or more. A 90% hit rate means only 1 in 10 reads reaches the database, so the database sees ten times less load.
+
+Rule of thumb: start with cache-aside plus TTLs, measure the hit rate, and only move to write-through or write-behind when the numbers show you need it.

@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.pyc
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+cache/
+pdfs/
+trash/
+
+# Local Netlify folder
+.netlify
+backend/kokoro_models/*.onnx
+backend/kokoro_models/*.bin
+
+# static export output
+frontend/public/content/
+.DS_Store
