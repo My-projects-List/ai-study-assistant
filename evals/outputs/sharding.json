@@ -1,0 +1,482 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "Sharding splits one large database into shards on separate servers, and the shard key that decides placement is the most important choice, so try replicas, caching and vertical scaling first.",
+  "bullets": [
+   {
+    "text": "Sharding splits one large database into shards, each holding a subset of the rows on its own server.",
+    "emphasis": true
+   },
+   {
+    "text": "The shard key decides where each row goes, and choosing it is the most important decision.",
+    "emphasis": true
+   },
+   {
+    "text": "A good shard key spreads data and traffic evenly and keeps rows that are queried together on the same shard.",
+    "emphasis": true
+   },
+   {
+    "text": "user_id is a common shard key choice.",
+    "emphasis": false
+   },
+   {
+    "text": "Range sharding assigns key ranges to shards, making range queries easy, but new or popular ranges create hot shards.",
+    "emphasis": false
+   },
+   {
+    "text": "Hash sharding hashes the key first, which spreads load evenly, but range queries touch every shard.",
+    "emphasis": false
+   },
+   {
+    "text": "Directory sharding keeps a lookup table from key to shard, which is flexible but adds a lookup service that must stay available.",
+    "emphasis": false
+   },
+   {
+    "text": "Cross-shard queries such as joins and global counts become slow and complex.",
+    "emphasis": false
+   },
+   {
+    "text": "Transactions across shards need extra coordination.",
+    "emphasis": false
+   },
+   {
+    "text": "Resharding a full shard means moving data while the system is live; consistent hashing reduces how much data moves.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "3 shard assignment strategies: range, hash and directory",
+   "3 costs of sharding: cross-shard queries, cross-shard transactions and live resharding",
+   "3 options to try before sharding: read replicas, caching and vertical scaling",
+   "A to F and G to M: example key ranges for range sharding"
+  ],
+  "mental_model": "Sharding is like splitting one giant filing cabinet into drawers spread across several rooms. The label rule on each drawer (the shard key) decides where a file goes, and finding files that span many drawers is the price you pay."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "RHD",
+   "expansion": "Range, Hash, Directory",
+   "for_concept": "the three shard assignment strategies"
+  },
+  {
+   "type": "acronym",
+   "acronym": "CRT",
+   "expansion": "Cross-shard queries, Resharding, Transactions",
+   "for_concept": "the three costs of sharding"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Shard last, and choose the key first",
+   "for_concept": "try read replicas, caching and vertical scaling before sharding, and treat the shard key as the decision that matters most"
+  }
+ ],
+ "story": {
+  "title": "The Branch Library",
+  "acts": [
+   {
+    "number": 1,
+    "title": "One Overflowing Building",
+    "narrative": "The city library had one enormous building, and every book, reader and request passed through its single database of shelves. On busy days the stacks filled faster than one building could hold, and the librarians knew the system would eventually stop taking new books.\n\nThe head librarian proposed splitting the collection into shards, separate branches each holding a subset of the rows on its own server. Writes and storage could then grow beyond what one building could handle.",
+    "concepts_encoded": [
+     "sharding",
+     "one machine limit",
+     "subset of rows on its own server"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The Label That Decides Everything",
+    "narrative": "Before moving a single book, the staff argued about the label on each spine. The shard key would decide which branch every book went to, and the head librarian insisted that choosing it was the most important decision.\n\nA good label spread books and visitors evenly across branches and kept books that were checked out together on the same branch. The team settled on user_id as a common label because it kept each reader's records together.",
+    "concepts_encoded": [
+     "shard key",
+     "even spread",
+     "rows queried together on same shard",
+     "user_id"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "Three Ways to Shelve",
+    "narrative": "The team tried three ways to assign books. Range shelving sent A to F to one branch and G to M to another, which made range requests easy, but new and popular ranges piled up on one branch and created a hot shard.\n\nHash shelving scrambled each label first, which spread traffic evenly, yet a request for all books between two letters now had to visit every branch. A directory kept a lookup table from label to branch, which was flexible, but the lookup desk had to stay open at all times.",
+    "concepts_encoded": [
+     "range sharding",
+     "hot shard",
+     "hash sharding",
+     "range queries touch every shard",
+     "directory sharding",
+     "lookup service must stay available"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Bill for Going Branch",
+    "narrative": "Once the branches opened, the costs appeared. Questions that spanned branches, such as joins and global counts, became slow and complicated. A transaction touching two branches needed extra coordination before it could finish.\n\nThe worst moment came when a branch filled up. Resharding meant moving its books to a new branch while the library stayed open. Consistent hashing reduced how many books had to move, but the move was still hard.",
+    "concepts_encoded": [
+     "cross-shard queries",
+     "cross-shard transactions",
+     "resharding while live",
+     "consistent hashing"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Reading Room Was Enough",
+    "narrative": "Looking back at the plans, an assistant found the old reading room logs. The slow days had come from too many people asking for the same popular books, not from too many books to store. Read replicas, caching and a bigger main building would have handled that load.\n\nThe branches had solved a problem the library did not yet have. Sharding was the last tool to reach for, and the team had reached for it first.",
+    "concepts_encoded": [
+     "try read replicas, caching and vertical scaling before sharding",
+     "sharding as last resort"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "What does sharding split one large database into, and what does each piece hold?",
+   "back": "Shards, each holding a subset of the rows on its own server.",
+   "tag": "fundamentals"
+  },
+  {
+   "front": "What decides where each row goes in a sharded database?",
+   "back": "The shard key; choosing it is the most important decision.",
+   "tag": "shard key"
+  },
+  {
+   "front": "What makes a good shard key?",
+   "back": "It spreads data and traffic evenly and keeps rows that are queried together on the same shard.",
+   "tag": "shard key"
+  },
+  {
+   "front": "Which shard key choice does the content call common?",
+   "back": "user_id.",
+   "tag": "shard key"
+  },
+  {
+   "front": "How does range sharding assign data?",
+   "back": "It assigns key ranges to shards, such as A to F and G to M.",
+   "tag": "range"
+  },
+  {
+   "front": "What is the main weakness of range sharding?",
+   "back": "New or popular ranges create hot shards.",
+   "tag": "range"
+  },
+  {
+   "front": "What does hash sharding do to the key before assigning a shard?",
+   "back": "It hashes the key first.",
+   "tag": "hash"
+  },
+  {
+   "front": "What is the trade-off of hash sharding for range queries?",
+   "back": "Range queries touch every shard, although load is spread evenly.",
+   "tag": "hash"
+  },
+  {
+   "front": "How does directory sharding work, and what is its risk?",
+   "back": "It keeps a lookup table from key to shard; the lookup service must stay available.",
+   "tag": "directory"
+  },
+  {
+   "front": "Name the three costs of sharding.",
+   "back": "Cross-shard queries (joins, global counts) become slow and complex; transactions across shards need extra coordination; resharding requires moving data while the system is live.",
+   "tag": "costs"
+  },
+  {
+   "front": "What does consistent hashing reduce?",
+   "back": "How much data has to move when resharding.",
+   "tag": "consistent hashing"
+  },
+  {
+   "front": "What should you try before sharding?",
+   "back": "Read replicas, caching and vertical scaling.",
+   "tag": "alternatives"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A table is range-sharded with A to F on shard 1 and G to M on shard 2. Which shard holds a row whose key starts with G?",
+   "options": [
+    "Shard 1",
+    "Shard 2",
+    "Both shards",
+    "Neither, because ranges do not cover G"
+   ],
+   "correct": 1,
+   "explanation": "Correct: G falls in the G to M range assigned to shard 2. Shard 1 only covers A to F, so option A is wrong. Option C is wrong because each row lives on one shard. Option D is wrong because G to M is explicitly assigned."
+  },
+  {
+   "question": "A query needs all rows with keys between B and C. Which strategy makes this cheapest?",
+   "options": [
+    "Hash sharding",
+    "Range sharding",
+    "Consistent hashing",
+    "Directory sharding"
+   ],
+   "correct": 1,
+   "explanation": "Correct: range sharding makes range queries easy because keys are stored in ranges. Hash sharding is wrong because hashing scrambles key order, so range queries touch every shard. Consistent hashing is about reducing data movement, not range query cost. The content does not rate directory sharding for range queries."
+  },
+  {
+   "question": "Hash sharding spreads load evenly. Why does a range query become costly under hash sharding?",
+   "options": [
+    "The hash scrambles key order, so keys in a range land on all shards",
+    "The hash doubles the storage used",
+    "Each query must call the lookup service",
+    "Hot shards form for every range"
+   ],
+   "correct": 0,
+   "explanation": "Correct: hashing the key first means keys that are adjacent in range order are scattered, so a range query touches every shard. Option B is not in the content. Option C describes directory sharding, not hash sharding. Option D is the range sharding problem, not the hash sharding cost."
+  },
+  {
+   "question": "A range-sharded system keeps adding new keys to the most recent range. Which problem does this create?",
+   "options": [
+    "A new shard is created automatically",
+    "Resharding becomes unnecessary",
+    "A hot shard forms",
+    "Read replicas are removed"
+   ],
+   "correct": 2,
+   "explanation": "Correct: the content says new or popular ranges create hot shards. Option A is not stated in the content. Option B is the opposite of what happens because the hot range still needs care. Option D is not a consequence of range sharding."
+  },
+  {
+   "question": "A team uses directory sharding. Which component must stay available for every query to find its shard?",
+   "options": [
+    "The lookup service",
+    "Every read replica",
+    "The hash function",
+    "The consistent hashing ring"
+   ],
+   "correct": 0,
+   "explanation": "Correct: directory sharding keeps a lookup table from key to shard, and the content says the lookup service must stay available. The other options are not stated as required for directory lookups."
+  },
+  {
+   "question": "Which of these is a cost of sharding rather than a benefit?",
+   "options": [
+    "Writes and storage can grow past one machine",
+    "Joins and global counts become slow and complex",
+    "Each shard holds a subset of the rows",
+    "Rows queried together can stay on one shard"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the content lists cross-shard queries such as joins and global counts as a cost. Options A, C and D are benefits or design goals described in the content."
+  },
+  {
+   "question": "What does consistent hashing do for a sharded system?",
+   "options": [
+    "Reduces how much data moves during resharding",
+    "Makes range queries touch only one shard",
+    "Removes the need for a shard key",
+    "Replaces read replicas"
+   ],
+   "correct": 0,
+   "explanation": "Correct: the content says consistent hashing reduces how much data moves. Option B is wrong because hash sharding makes range queries touch every shard. Option C is wrong because the shard key is still the most important decision. Option D is not stated."
+  },
+  {
+   "question": "Reads are slow on a table that is not yet huge. According to the content, what should you try first?",
+   "options": [
+    "Sharding immediately",
+    "Read replicas, caching and vertical scaling",
+    "Resharding the table",
+    "Adding a directory lookup service"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the content says to try read replicas, caching and vertical scaling before sharding. Option A skips that advice. Options C and D assume sharding is already in place."
+  },
+  {
+   "question": "With user_id as the shard key and rows stored together by user_id, which operation touches one shard?",
+   "options": [
+    "Fetching one user's rows by user_id",
+    "Computing a global count of all users",
+    "Running a join across all users' tables",
+    "A transaction across two users on different shards"
+   ],
+   "correct": 0,
+   "explanation": "Correct: a good shard key keeps rows queried together on the same shard, so one user's rows stay together. A global count, a cross-table join across users and a transaction spanning shards all touch multiple shards and need extra work, as the content describes."
+  },
+  {
+   "question": "Which statement about transactions across shards is true?",
+   "options": [
+    "They are free of extra work",
+    "Hash sharding removes them",
+    "Range sharding removes them",
+    "They need extra coordination"
+   ],
+   "correct": 3,
+   "explanation": "Correct: the content says transactions across shards need extra coordination. Options A, B and C are all false, since the content names this as a cost and does not say any strategy removes it."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Range vs Hash sharding",
+   "headers": [
+    "Aspect",
+    "Range sharding",
+    "Hash sharding"
+   ],
+   "rows": [
+    {
+     "aspect": "Range queries",
+     "values": [
+      "Easy",
+      "Touch every shard"
+     ],
+     "winner": 0,
+     "winner_note": "Range sharding keeps nearby keys together, so range queries stay cheap."
+    },
+    {
+     "aspect": "Load spread",
+     "values": [
+      "New or popular ranges can create hot shards",
+      "Spreads load evenly"
+     ],
+     "winner": 1,
+     "winner_note": "Hashing the key first distributes traffic across shards more evenly."
+    },
+    {
+     "aspect": "Input to assignment",
+     "values": [
+      "Key ranges such as A to F",
+      "The hashed key"
+     ],
+     "winner": -1,
+     "winner_note": "Both are valid; each trades locality against spread."
+    },
+    {
+     "aspect": "Hot shard risk",
+     "values": [
+      "Present with new or popular ranges",
+      "Not called out in the content"
+     ],
+     "winner": 1,
+     "winner_note": "Hash sharding avoids the hot range problem that the content names for range sharding."
+    },
+    {
+     "aspect": "Shard key still matters",
+     "values": [
+      "Yes, the key decides placement",
+      "Yes, the key decides placement"
+     ],
+     "winner": -1,
+     "winner_note": "Choosing the key is the most important decision under either strategy."
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "Your main queries are range queries over the shard key",
+    "recommendation": "Use range sharding",
+    "reason": "Range queries are easy because keys sit in ranges, though new or popular ranges can create hot shards.",
+    "color": "blue"
+   },
+   {
+    "scenario": "Traffic must be spread evenly and range queries are rare",
+    "recommendation": "Use hash sharding",
+    "reason": "Hashing the key first spreads load evenly, but range queries then touch every shard.",
+    "color": "amber"
+   },
+   {
+    "scenario": "You need a flexible key-to-shard mapping",
+    "recommendation": "Use directory sharding",
+    "reason": "The lookup table is flexible, but the lookup service must stay available for every query.",
+    "color": "purple"
+   },
+   {
+    "scenario": "The database is slow but not yet at its limit",
+    "recommendation": "Try read replicas, caching and vertical scaling first",
+    "reason": "Sharding adds cross-shard query and transaction costs, so exhaust simpler options first.",
+    "color": "green"
+   },
+   {
+    "scenario": "A shard must be rebalanced while the system is live",
+    "recommendation": "Use consistent hashing",
+    "reason": "It reduces how much data moves during resharding, which is the hard part of a live move.",
+    "color": "amber"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Shard key",
+    "description": "The value that decides which shard each row goes to, and the most important design decision.",
+    "color": "blue"
+   },
+   {
+    "concept": "Hot shard",
+    "description": "A shard that receives disproportionate traffic, which new or popular ranges can cause under range sharding.",
+    "color": "amber"
+   },
+   {
+    "concept": "Hash sharding",
+    "description": "Hashing the key first to spread load evenly, at the cost of range queries touching every shard.",
+    "color": "green"
+   },
+   {
+    "concept": "Directory sharding",
+    "description": "A lookup table from key to shard that is flexible but depends on a lookup service staying available.",
+    "color": "purple"
+   },
+   {
+    "concept": "Cross-shard transaction",
+    "description": "A transaction spanning shards that needs extra coordination to complete.",
+    "color": "blue"
+   },
+   {
+    "concept": "Consistent hashing",
+    "description": "A technique that reduces how much data moves when resharding a live system.",
+    "color": "green"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A sprawling public library at the end of a rainy street, where the front bell rings in the wrong key",
+  "rooms": [
+   {
+    "name": "Front Hall",
+    "concepts": [
+     "sharding",
+     "one database split into shards"
+    ],
+    "anchor": "the smell of wet wool and old paper as the door swings shut",
+    "absurd_element": "a giant filing cabinet in the centre splits itself into drawers while you watch"
+   },
+   {
+    "name": "Label Room",
+    "concepts": [
+     "shard key",
+     "user_id"
+    ],
+    "anchor": "the sticky scrape of a label gun and the cold rim of a metal tray",
+    "absurd_element": "every book wears a name tag with a user ID, and the tags hum a lullaby"
+   },
+   {
+    "name": "Alphabet Aisle",
+    "concepts": [
+     "range sharding",
+     "hot shard"
+    ],
+    "anchor": "a warm crowd pressing against the G to M shelves, the air thick with body heat",
+    "absurd_element": "popular books are on fire, and the aisle has one shelf that keeps catching light"
+   },
+   {
+    "name": "Dice Corner",
+    "concepts": [
+     "hash sharding",
+     "range queries touch every shard"
+    ],
+    "anchor": "the clatter of dice rolling across a wooden table",
+    "absurd_element": "each book is sent to a shelf picked by dice, so the librarian must search every room for a range"
+   },
+   {
+    "name": "Lookup Booth",
+    "concepts": [
+     "directory sharding",
+     "lookup service must stay available"
+    ],
+    "anchor": "a phone ringing somewhere behind the wall that must never go silent",
+    "absurd_element": "a receptionist who never sleeps but is always just stepping out for a moment"
+   }
+  ]
+ }
+}

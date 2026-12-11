@@ -1,0 +1,479 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "A load balancer spreads requests across healthy servers, so no server is overloaded and a failed server leaves rotation.",
+  "bullets": [
+   {
+    "text": "A load balancer spreads incoming requests across several servers so none is overloaded and a failed server can be taken out of rotation.",
+    "emphasis": true
+   },
+   {
+    "text": "Layer 4 routes by IP address and port without reading the request. It is very fast.",
+    "emphasis": false
+   },
+   {
+    "text": "Layer 7 reads HTTP and can route by path, header or cookie, such as sending /api to one service and /images to another.",
+    "emphasis": true
+   },
+   {
+    "text": "AWS offers Network Load Balancer (layer 4) and Application Load Balancer (layer 7).",
+    "emphasis": false
+   },
+   {
+    "text": "Round robin sends requests to servers in turn.",
+    "emphasis": false
+   },
+   {
+    "text": "Weighted round robin gives bigger servers more requests.",
+    "emphasis": false
+   },
+   {
+    "text": "Least connections picks the server with the fewest active connections, which suits long requests.",
+    "emphasis": false
+   },
+   {
+    "text": "IP hash maps a client to the same server, giving sticky sessions.",
+    "emphasis": false
+   },
+   {
+    "text": "Health checks call an endpoint on each server every few seconds, remove failing servers, and add them back when they recover.",
+    "emphasis": true
+   },
+   {
+    "text": "The load balancer must not be a single point of failure, so run it as a redundant pair or as a managed service across availability zones.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "4: layer 4 routes by IP and port without reading the request",
+   "7: layer 7 reads HTTP and routes by path, header or cookie",
+   "2: a redundant pair of load balancers, so one can fail without taking traffic down",
+   "Every few seconds: how often health checks call each server"
+  ],
+  "mental_model": "A host at a busy restaurant door who seats guests where there is room, skips tables marked out of service, and has a backup host standing ready in case the first one falls ill."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "RWLI",
+   "expansion": "Rotate, Weighted, Least, Ip-hash",
+   "for_concept": "the four distribution algorithms: round robin, weighted round robin, least connections, IP hash"
+  },
+  {
+   "type": "acronym",
+   "acronym": "CRA",
+   "expansion": "Call, Remove, Add back",
+   "for_concept": "the health check cycle: call each server, remove failing ones, add recovered ones back"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Layer 4 counts the envelope, Layer 7 reads the letter",
+   "for_concept": "layer 4 routes by IP and port without reading the request, while layer 7 reads HTTP to route by path, header or cookie"
+  }
+ ],
+ "story": {
+  "title": "The Host at Harbor Street",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Crowded Door",
+    "narrative": "Maya ran a busy seafood restaurant on Harbor Street, and every guest came through one narrow door. On Friday nights a single host and a single dining room could not keep up. Guests piled up, some tables sat empty while others overflowed, and a few tables simply stopped working when too many people crowded them at once.\n\nMaya hired a host whose only job was to stand at the door and spread the crowd across the dining rooms, so that no single room was overloaded. When one room was closed for repairs, the host stopped sending guests there until it was ready again. The host was the load balancer, and the rooms were the servers.",
+    "concepts_encoded": [
+     "load balancer",
+     "no single server overloaded",
+     "failed server taken out of rotation"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "Taking Turns",
+    "narrative": "The host had to decide how to seat each arriving guest. The simplest rule was round robin: the first guest went to room one, the next to room two, and so on in turn. But Maya's largest room could seat far more people than the others, so she gave it a weight, and the host began seating more guests there. That was weighted round robin.\n\nOn some evenings a group of diners would stay for hours while others left quickly. The host learned to look at which room had the fewest active tables and send the next guest there. That was least connections, and it suited long meals. For regulars who always wanted the same corner table, the host used a rule that turned each guest's address into a room number, so they always came back to the same room. That was IP hash, and it gave sticky sessions.",
+    "concepts_encoded": [
+     "round robin",
+     "weighted round robin",
+     "least connections",
+     "IP hash sticky sessions"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "Reading the Envelope",
+    "narrative": "Some guests sent reservation notes folded inside envelopes. The host had a fast method: glance at the address on the envelope, which meant the IP and port, and send the guest on without opening it. This was layer 4, and it was very fast, because the host never read the letter itself.\n\nWhen the restaurant grew, some requests needed more care. One note asked for the patio, another asked for the bar, and a third asked for the kitchen. The host had to open the letter, read its path, header or cookie, and route accordingly. That was layer 7. Maya bought two kinds of host stands for the building: a fast envelope reader and a careful letter reader.",
+    "concepts_encoded": [
+     "layer 4 routes by IP and port",
+     "layer 7 reads HTTP and routes by path, header or cookie",
+     "NLB and ALB"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Check-In",
+    "narrative": "Every few seconds, a checker walked to each room and knocked on its door, calling out to make sure someone answered. If a room did not respond, the host stopped seating guests there. That was a health check: call the endpoint on each server, remove the ones that fail.\n\nWhen a failing room was repaired, the checker's next knock got an answer, and the host sent guests back to it. Maya could finally sleep on Friday nights, because a broken room never stayed in rotation for long.",
+    "concepts_encoded": [
+     "health checks",
+     "remove failing servers",
+     "add servers back on recovery"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Host Who Could Fall",
+    "narrative": "One Friday the host caught a fever and could not come to the door. Guests stood outside with nowhere to go. The rooms were fine, the checker was fine, and the tables were ready, but the single host who spread the crowd was gone, so the whole restaurant went quiet. Maya realized that the guardian keeping every room healthy had quietly become the one thing that could bring them all down.\n\nThe fix was not a better host but a second host standing beside the first, ready to take over, or a managed service run across several neighbourhoods so that one outage could not stop the door. A load balancer must not be a single point of failure, and the thing she had trusted most was the thing she had never protected.",
+    "concepts_encoded": [
+     "the load balancer must not be a single point of failure",
+     "redundant pair or managed service across availability zones"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "In one sentence, what does a load balancer do?",
+   "back": "It spreads incoming requests across several servers so no single server is overloaded, and a failed server can be taken out of rotation.",
+   "tag": "basics"
+  },
+  {
+   "front": "What does a layer 4 load balancer route by?",
+   "back": "IP address and port, without reading the request. It is very fast.",
+   "tag": "layers"
+  },
+  {
+   "front": "What can a layer 7 load balancer route by?",
+   "back": "HTTP path, header or cookie, for example sending /api to one service and /images to another.",
+   "tag": "layers"
+  },
+  {
+   "front": "Which AWS product is the layer 4 load balancer?",
+   "back": "Network Load Balancer (NLB).",
+   "tag": "aws"
+  },
+  {
+   "front": "Which AWS product is the layer 7 load balancer?",
+   "back": "Application Load Balancer (ALB).",
+   "tag": "aws"
+  },
+  {
+   "front": "How does round robin pick a server?",
+   "back": "It sends requests to servers in turn.",
+   "tag": "algorithms"
+  },
+  {
+   "front": "What does weighted round robin do differently from round robin?",
+   "back": "It gives bigger servers more requests.",
+   "tag": "algorithms"
+  },
+  {
+   "front": "Which algorithm suits long-running requests, and why?",
+   "back": "Least connections, because it picks the server with the fewest active connections.",
+   "tag": "algorithms"
+  },
+  {
+   "front": "What does IP hash do, and what does it give you?",
+   "back": "It maps a client to the same server, giving sticky sessions.",
+   "tag": "algorithms"
+  },
+  {
+   "front": "How often do health checks call each server?",
+   "back": "Every few seconds, by calling an endpoint on each server.",
+   "tag": "health checks"
+  },
+  {
+   "front": "What happens to a server that fails a health check?",
+   "back": "It is removed from rotation, and it is added back when it recovers.",
+   "tag": "health checks"
+  },
+  {
+   "front": "How should the load balancer itself avoid being a single point of failure?",
+   "back": "Run it as a redundant pair or as a managed service across availability zones.",
+   "tag": "resilience"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A service has long-running requests and you want each new request sent to the least busy server. Which algorithm fits?",
+   "options": [
+    "Round robin",
+    "IP hash",
+    "Least connections",
+    "Weighted round robin"
+   ],
+   "correct": 2,
+   "explanation": "Least connections picks the server with the fewest active connections, which suits long requests. Round robin ignores how busy servers are, IP hash pins clients to one server, and weighted round robin only uses server size."
+  },
+  {
+   "question": "Why can a layer 4 load balancer not send /api to one service and /images to another?",
+   "options": [
+    "It only works with HTTPS",
+    "It routes by IP and port without reading the request",
+    "It has no health checks",
+    "It can only use IP hash"
+   ],
+   "correct": 1,
+   "explanation": "Layer 4 routes by IP address and port without reading the request, so it never sees the path. The other options are not in the content: HTTPS, health checks and IP hash do not explain why path routing is impossible at layer 4."
+  },
+  {
+   "question": "Which AWS load balancer is layer 7?",
+   "options": [
+    "Network Load Balancer",
+    "Application Load Balancer",
+    "Both are layer 7",
+    "Neither is layer 7"
+   ],
+   "correct": 1,
+   "explanation": "The Application Load Balancer is the layer 7 option, since it reads HTTP. The Network Load Balancer is layer 4, so the claim that both are layer 7 is wrong."
+  },
+  {
+   "question": "Which algorithm gives sticky sessions?",
+   "options": [
+    "Round robin",
+    "Least connections",
+    "IP hash",
+    "Weighted round robin"
+   ],
+   "correct": 2,
+   "explanation": "IP hash maps a client to the same server, which is what gives sticky sessions. Round robin and weighted round robin rotate across servers, and least connections picks by active connections, so none of them pin a client."
+  },
+  {
+   "question": "Server A is bigger than server B. Which algorithm sends A more requests because of its size?",
+   "options": [
+    "Round robin",
+    "Weighted round robin",
+    "IP hash",
+    "Least connections"
+   ],
+   "correct": 1,
+   "explanation": "Weighted round robin gives bigger servers more requests. Round robin treats servers equally, IP hash depends on the client, and least connections depends on active connections rather than size."
+  },
+  {
+   "question": "How often do health checks call each server?",
+   "options": [
+    "Once per deploy",
+    "Every few seconds",
+    "Every few hours",
+    "Only when a request fails"
+   ],
+   "correct": 1,
+   "explanation": "Health checks call an endpoint on each server every few seconds. Options about deploys, hours or waiting for a failed request do not match the content, so they are wrong."
+  },
+  {
+   "question": "A server fails its health check and later passes again. What happens?",
+   "options": [
+    "It stays removed until a manual restart",
+    "It is removed and never returns",
+    "It is added back when it recovers",
+    "It receives double traffic"
+   ],
+   "correct": 2,
+   "explanation": "The content says a failing server is removed and added back when it recovers. The other options contradict that: it is not kept out until a restart, it does return, and it does not get extra traffic."
+  },
+  {
+   "question": "What is the correct way to keep the load balancer from being a single point of failure?",
+   "options": [
+    "Add a second server behind it only",
+    "Run a redundant pair or managed service across availability zones",
+    "Use IP hash for all traffic",
+    "Increase the weight of one server"
+   ],
+   "correct": 1,
+   "explanation": "The content says to run the load balancer as a redundant pair or as a managed service across availability zones. Adding a server behind it does not remove the load balancer itself as a single point of failure, and the algorithm and weight choices do not address this."
+  },
+  {
+   "question": "A team needs to route requests based on a cookie value. Which layer must they use?",
+   "options": [
+    "Layer 4",
+    "Layer 7",
+    "Either layer works",
+    "Neither layer; cookies are not used"
+   ],
+   "correct": 1,
+   "explanation": "Layer 7 reads HTTP and can route by path, header or cookie. Layer 4 routes only by IP address and port, so it cannot see the cookie."
+  },
+  {
+   "question": "What is the main trade-off between layer 4 and layer 7 load balancing?",
+   "options": [
+    "Layer 4 is faster but cannot route by path, header or cookie; layer 7 reads HTTP to route",
+    "Layer 7 is faster; layer 4 reads HTTP",
+    "Layer 4 and layer 7 are identical",
+    "Layer 4 needs a redundant pair; layer 7 does not"
+   ],
+   "correct": 0,
+   "explanation": "Layer 4 is very fast because it routes by IP and port without reading the request, but it cannot route by content. Layer 7 reads HTTP so it can route by path, header or cookie. The other options reverse or invent the differences."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Layer 4 vs Layer 7",
+   "headers": [
+    "Aspect",
+    "Layer 4",
+    "Layer 7"
+   ],
+   "rows": [
+    {
+     "aspect": "Routes by",
+     "values": [
+      "IP address and port",
+      "HTTP path, header or cookie"
+     ],
+     "winner": 1,
+     "winner_note": "Layer 7 can route on far more of the request, such as /api versus /images."
+    },
+    {
+     "aspect": "Reads the request",
+     "values": [
+      "No, without reading the request",
+      "Yes, reads HTTP"
+     ],
+     "winner": -1,
+     "winner_note": "A tie: this is a design difference, not a better or worse one."
+    },
+    {
+     "aspect": "Speed",
+     "values": [
+      "Very fast",
+      "Slower than layer 4 is not stated; it reads HTTP before routing"
+     ],
+     "winner": 0,
+     "winner_note": "The content names layer 4 as very fast because it never reads the request."
+    },
+    {
+     "aspect": "AWS product",
+     "values": [
+      "Network Load Balancer (NLB)",
+      "Application Load Balancer (ALB)"
+     ],
+     "winner": -1,
+     "winner_note": "A tie: each product matches its layer."
+    },
+    {
+     "aspect": "Path-based routing",
+     "values": [
+      "Not possible",
+      "Yes, for example /api and /images"
+     ],
+     "winner": 1,
+     "winner_note": "Only layer 7 can send /api and /images to different services."
+    },
+    {
+     "aspect": "Example use",
+     "values": [
+      "Fast routing where the request contents do not matter",
+      "Routing by path, header or cookie"
+     ],
+     "winner": -1,
+     "winner_note": "A tie: the right layer depends on what the traffic needs."
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "Requests must go to different services by URL path, such as /api and /images",
+    "recommendation": "Use a layer 7 load balancer (ALB)",
+    "reason": "Layer 7 reads HTTP and can route by path, header or cookie.",
+    "color": "blue"
+   },
+   {
+    "scenario": "Traffic is huge and routing only needs IP and port",
+    "recommendation": "Use a layer 4 load balancer (NLB)",
+    "reason": "Layer 4 routes by IP and port without reading the request, so it is very fast.",
+    "color": "green"
+   },
+   {
+    "scenario": "Requests are long-running and servers have uneven active load",
+    "recommendation": "Use least connections",
+    "reason": "It picks the server with the fewest active connections, which suits long requests.",
+    "color": "amber"
+   },
+   {
+    "scenario": "A user must keep reaching the same server, such as with sticky sessions",
+    "recommendation": "Use IP hash",
+    "reason": "IP hash maps a client to the same server, giving sticky sessions.",
+    "color": "purple"
+   },
+   {
+    "scenario": "The load balancer itself could fail and take the whole system down",
+    "recommendation": "Run a redundant pair or a managed service across availability zones",
+    "reason": "The load balancer must not be a single point of failure.",
+    "color": "amber"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Load balancer",
+    "description": "Spreads incoming requests across several servers so none is overloaded.",
+    "color": "blue"
+   },
+   {
+    "concept": "Health check",
+    "description": "Calls an endpoint on each server every few seconds and removes failing servers.",
+    "color": "green"
+   },
+   {
+    "concept": "Layer 4",
+    "description": "Routes by IP address and port without reading the request, and is very fast.",
+    "color": "purple"
+   },
+   {
+    "concept": "Layer 7",
+    "description": "Reads HTTP and routes by path, header or cookie.",
+    "color": "blue"
+   },
+   {
+    "concept": "Weighted round robin",
+    "description": "Round robin variant that gives bigger servers more requests.",
+    "color": "amber"
+   },
+   {
+    "concept": "Sticky session",
+    "description": "Keeps a client on the same server, which IP hash provides.",
+    "color": "purple"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A seaside lighthouse with a spiral staircase, glass lanterns and a foghorn that hums in the salt air",
+  "rooms": [
+   {
+    "name": "Lantern Carousel Room",
+    "concepts": [
+     "round robin",
+     "weighted round robin"
+    ],
+    "anchor": "The cold brass of a carousel turning one notch at a time, with heavier wooden horses sliding slower under your palm",
+    "absurd_element": "A carousel horse wearing a tiny crown is paid extra hay because it is bigger than the others"
+   },
+   {
+    "name": "Envelope Gallery",
+    "concepts": [
+     "layer 4",
+     "layer 7"
+    ],
+    "anchor": "The smell of wax seals and the rustle of paper, with envelopes stacked on a table that hums with sea breeze",
+    "absurd_element": "A postman who refuses to open letters, sealing his ears shut to show he only reads the address, while his twin reads every word aloud in a sing-song voice"
+   },
+   {
+    "name": "Check-In Watchtower",
+    "concepts": [
+     "health checks",
+     "remove failing servers",
+     "add servers back on recovery"
+    ],
+    "anchor": "A ticking brass clock at the top of the stairs, each tick a faint knock echoing through the stone",
+    "absurd_element": "A checker parrot knocks on each door every few seconds and squawks a yes or no, and a broken door is wrapped in ribbon until it sings again"
+   },
+   {
+    "name": "Twin Beacon Hall",
+    "concepts": [
+     "redundant pair",
+     "no single point of failure"
+    ],
+    "anchor": "Two identical lanterns side by side, warm glass glowing against the cold fog, with one dimming while the other keeps the light",
+    "absurd_element": "The lighthouse keeper's pet seagull carries a spare lantern in its beak, ready to light the beacon if the first one flickers out"
+   }
+  ]
+ }
+}

@@ -1,0 +1,457 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "When a network partition happens, a distributed store must choose between consistency and availability, because partitions cannot be ruled out.",
+  "bullets": [
+   {
+    "text": "Partitions cannot be ruled out in real networks, so the practical choice is CP or AP during a partition.",
+    "emphasis": true
+   },
+   {
+    "text": "Consistency means every read sees the most recent write (linearizability).",
+    "emphasis": false
+   },
+   {
+    "text": "Availability means every request to a working node gets a non-error response.",
+    "emphasis": false
+   },
+   {
+    "text": "Partition tolerance means the system keeps operating when messages between nodes are lost.",
+    "emphasis": false
+   },
+   {
+    "text": "A CP system (for example ZooKeeper or etcd) refuses some requests rather than return stale data.",
+    "emphasis": true
+   },
+   {
+    "text": "An AP system (for example Cassandra or DynamoDB with default settings) keeps answering but may return stale data, and reconciles later.",
+    "emphasis": false
+   },
+   {
+    "text": "When there is no partition, the trade-off becomes latency versus consistency, which the PACELC model adds.",
+    "emphasis": false
+   },
+   {
+    "text": "Many databases let you tune the choice per request, rather than fixing it once for the whole system.",
+    "emphasis": false
+   },
+   {
+    "text": "With N replicas, if W + R is greater than N, a read always overlaps the latest write. The Content's example is N=3, W=2, R=2.",
+    "emphasis": true
+   }
+  ],
+  "numbers_to_remember": [
+   "N=3: number of replicas in the Content's quorum example",
+   "W=2: write quorum in the example",
+   "R=2: read quorum in the example",
+   "W + R > N: 2 + 2 = 4 is greater than 3, so a read always overlaps the latest write"
+  ],
+  "mental_model": "Two branch offices of one bank lose their phone line. Either each office refuses customers until the line returns, so nobody gets stale balances (CP), or both keep serving customers and fix the ledger when the line comes back (AP)."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "CAP",
+   "expansion": "Consistency Availability Partition tolerance",
+   "for_concept": "The three properties of a distributed store; during a partition you must give up one of the first two"
+  },
+  {
+   "type": "acronym",
+   "acronym": "PACELC",
+   "expansion": "Partition Availability Consistency Else Latency Consistency",
+   "for_concept": "CAP plus the no-partition case: when there is no partition, the trade-off is latency versus consistency"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Cut the wire, then pick silence or stale",
+   "for_concept": "During a partition, a CP system picks silence (refuses requests) and an AP system picks stale answers"
+  }
+ ],
+ "story": {
+  "title": "The Split Platform",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Ledger",
+    "narrative": "A small station keeps one shared ledger that every clerk reads from. The rule the station lives by is simple: every read must show the most recent write. If a clerk writes a new fare, the next person to ask must see that fare, never the one before it.\n\nThis rule is called consistency, and the station treats it as sacred. Nobody is allowed to quote an old price, even by accident.",
+    "concepts_encoded": [
+     "Consistency: every read sees the most recent write"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The Open Door",
+    "narrative": "The station also promises that every traveller who walks up to a working window gets a real answer. No window may close its door with a vague error message. If the clerk is at their post and healthy, they must respond.\n\nThis promise is availability. The station takes it as seriously as the ledger, which makes its life harder.",
+    "concepts_encoded": [
+     "Availability: every request to a working node gets a non-error response"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "The Cut Line",
+    "narrative": "One stormy night the wire between the two halves of the platform goes dead. Messages between the halves are lost. The station still has to run, because the trains do not stop for weather.\n\nThis is partition tolerance: the station keeps operating even when messages between its parts are lost. The engineers accept that such cuts happen in every real network, so they cannot promise the wire will never break.",
+    "concepts_encoded": [
+     "Partition tolerance",
+     "Partitions cannot be ruled out in real networks"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Choice",
+    "narrative": "With the wire down, the station must pick. The CP side locks its doors and refuses some travellers rather than quote a price that may be stale. The AP side keeps every window open and answers everyone, accepting that a few answers may be stale and will be reconciled once the wire returns.\n\nBoth designs are real. ZooKeeper and etcd lean CP; Cassandra and DynamoDB with default settings lean AP.",
+    "concepts_encoded": [
+     "CP refuses some requests",
+     "AP may return stale data and reconciles later"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Twist",
+    "narrative": "For years the engineers believed they had a menu: pick consistency, availability, or partition tolerance, and live with the rest. Then a visiting engineer pointed out that the wire can always break, so partition tolerance was never on the menu. The real choice was always between the two other properties, and only during the cut.\n\nThe bigger surprise came last. The station's ledger system lets each clerk tune the choice per request by setting how many replicas must confirm a write and how many must confirm a read. With N=3, W=2, R=2, the two confirmations always overlap, so the read sees the latest write even while the wire is cut. The choice the engineers feared was never fixed in the first place.",
+    "concepts_encoded": [
+     "Partition tolerance cannot be dropped",
+     "Quorum overlap: W + R > N means reads see the latest write",
+     "Choice can be tuned per request"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "What does consistency mean in the CAP theorem?",
+   "back": "Every read sees the most recent write (linearizability).",
+   "tag": "definitions"
+  },
+  {
+   "front": "What does availability mean in the CAP theorem?",
+   "back": "Every request to a working node gets a non-error response.",
+   "tag": "definitions"
+  },
+  {
+   "front": "What does partition tolerance mean?",
+   "back": "The system keeps operating when messages between nodes are lost.",
+   "tag": "definitions"
+  },
+  {
+   "front": "Can partition tolerance be dropped in real networks?",
+   "back": "No. Partitions cannot be ruled out, so the practical choice is CP or AP during a partition.",
+   "tag": "trade-offs"
+  },
+  {
+   "front": "What does a CP system do during a partition?",
+   "back": "It refuses some requests rather than return stale data. Examples: ZooKeeper and etcd.",
+   "tag": "CP vs AP"
+  },
+  {
+   "front": "What does an AP system do during a partition?",
+   "back": "It keeps answering but may return stale data, and reconciles later. Examples: Cassandra and DynamoDB with default settings.",
+   "tag": "CP vs AP"
+  },
+  {
+   "front": "Which systems does the Content give as CP examples?",
+   "back": "ZooKeeper and etcd.",
+   "tag": "examples"
+  },
+  {
+   "front": "Which systems does the Content give as AP examples?",
+   "back": "Cassandra and DynamoDB with default settings.",
+   "tag": "examples"
+  },
+  {
+   "front": "What trade-off applies when there is no partition?",
+   "back": "Latency versus consistency.",
+   "tag": "PACELC"
+  },
+  {
+   "front": "Which model adds the no-partition case to CAP?",
+   "back": "PACELC.",
+   "tag": "PACELC"
+  },
+  {
+   "front": "With N=3 replicas, W=2, R=2: does a read always overlap the latest write?",
+   "back": "Yes. W + R = 4 is greater than N = 3.",
+   "tag": "quorums"
+  },
+  {
+   "front": "What condition guarantees a read always overlaps the latest write?",
+   "back": "W + R > N, where N is the number of replicas, W the write quorum, and R the read quorum.",
+   "tag": "quorums"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "N=3, W=1, R=1. Does a read always see the latest write?",
+   "options": [
+    "Yes, always",
+    "No, because W + R = 2 is not greater than N = 3",
+    "Yes, because W = 1 is enough",
+    "Only if the system is AP"
+   ],
+   "correct": 1,
+   "explanation": "The Content guarantees overlap only when W + R > N. Here 1 + 1 = 2 is not greater than 3, so overlap is not guaranteed. Option A ignores the condition, option C ignores it too, and option D brings in a rule the Content does not state."
+  },
+  {
+   "question": "N=3, W=2, R=2. Does a read always overlap the latest write?",
+   "options": [
+    "Yes, since W + R = 4 > N = 3",
+    "No, quorum sizes do not matter",
+    "No, because R must equal N",
+    "Yes, but only if N = 4"
+   ],
+   "correct": 0,
+   "explanation": "2 + 2 = 4 is greater than 3, so the read always overlaps the latest write. Option B contradicts the Content's rule. Option C has no basis in the Content. Option D changes N, which is not the example."
+  },
+  {
+   "question": "A network partition happens. A CP system cannot confirm a read against the latest write. What does it do?",
+   "options": [
+    "Returns stale data quickly",
+    "Refuses some requests rather than return stale data",
+    "Keeps answering and reconciles later",
+    "Ignores the partition and continues as normal"
+   ],
+   "correct": 1,
+   "explanation": "The Content says a CP system refuses some requests rather than return stale data. Option A is the AP behavior. Option C is also AP. Option D denies the partition, which the Content says cannot be ruled out."
+  },
+  {
+   "question": "Which system is an AP example from the Content?",
+   "options": [
+    "ZooKeeper",
+    "etcd",
+    "Cassandra with default settings",
+    "Any system with W + R > N"
+   ],
+   "correct": 2,
+   "explanation": "The Content lists Cassandra and DynamoDB with default settings as AP. ZooKeeper and etcd are CP. Option D is a quorum condition, not a system."
+  },
+  {
+   "question": "Which statement about availability is correct under the Content's definition?",
+   "options": [
+    "Every request to any node gets a response",
+    "Every read sees the latest write",
+    "Only during no partition",
+    "Every request to a working node gets a non-error response"
+   ],
+   "correct": 3,
+   "explanation": "Availability is defined as every request to a working node getting a non-error response. Option A drops the 'working' condition. Option B describes consistency. Option C invents a restriction the Content does not state."
+  },
+  {
+   "question": "There is no partition in the network. Which trade-off remains according to PACELC?",
+   "options": [
+    "Consistency versus partition tolerance",
+    "Availability versus partition tolerance",
+    "Latency versus consistency",
+    "No trade-off exists"
+   ],
+   "correct": 2,
+   "explanation": "The Content says that when there is no partition, the trade-off becomes latency versus consistency, which PACELC adds. Options A and B are partition-time choices, and option D contradicts the Content."
+  },
+  {
+   "question": "A cluster loses messages between some nodes but keeps running. Which property does this describe?",
+   "options": [
+    "Consistency",
+    "Availability",
+    "Partition tolerance",
+    "Latency"
+   ],
+   "correct": 2,
+   "explanation": "The Content defines partition tolerance as the system keeping operating when messages between nodes are lost. Consistency and availability are the other two properties. Latency appears only in the no-partition trade-off."
+  },
+  {
+   "question": "N=3, W=3, R=1. Does a read always overlap the latest write?",
+   "options": [
+    "No, because R must be at least 2",
+    "Yes, since 3 + 1 = 4 is greater than 3",
+    "No, because W must be 2",
+    "Yes, but only if N = 4"
+   ],
+   "correct": 1,
+   "explanation": "3 + 1 = 4 is greater than 3, so the overlap is guaranteed. Options A and C invent requirements the Content does not state. Option D changes N."
+  },
+  {
+   "question": "N=3, W=1, R=2. Is overlap with the latest write guaranteed?",
+   "options": [
+    "Guaranteed",
+    "Not guaranteed, since W + R = 3 is equal to N, not greater",
+    "Guaranteed, since R is greater than W",
+    "Guaranteed, since W is 1"
+   ],
+   "correct": 1,
+   "explanation": "The rule needs W + R strictly greater than N. Here 1 + 2 = 3 equals N, so overlap is not guaranteed. Option C is a wrong comparison, not the Content's rule, and option D ignores R."
+  },
+  {
+   "question": "Which statement about the CAP choice is correct?",
+   "options": [
+    "A database must choose once and keep that choice forever",
+    "Many databases let you tune the choice per request",
+    "Consistency is chosen only when there is no partition",
+    "Availability is never chosen"
+   ],
+   "correct": 1,
+   "explanation": "The Content says many databases let you tune the choice per request. Option A contradicts that. Option C mixes CAP with the no-partition trade-off. Option D has no basis in the Content, which describes CP systems that choose consistency over availability."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "CP vs AP",
+   "headers": [
+    "Aspect",
+    "CP",
+    "AP"
+   ],
+   "rows": [
+    {
+     "aspect": "Response during a partition",
+     "values": [
+      "Refuses some requests",
+      "Keeps answering"
+     ],
+     "winner": -1,
+     "winner_note": "Different goals, not a ranking"
+    },
+    {
+     "aspect": "Stale data risk",
+     "values": [
+      "Avoids stale data by refusing",
+      "May return stale data"
+     ],
+     "winner": 0,
+     "winner_note": "CP never returns the stale data the Content describes"
+    },
+    {
+     "aspect": "Availability during a partition",
+     "values": [
+      "Reduced by refusals",
+      "Higher, since it keeps answering"
+     ],
+     "winner": 1,
+     "winner_note": "AP keeps answering while CP refuses some requests"
+    },
+    {
+     "aspect": "Example systems",
+     "values": [
+      "ZooKeeper, etcd",
+      "Cassandra, DynamoDB with default settings"
+     ],
+     "winner": -1,
+     "winner_note": "Examples from the Content, not a comparison of quality"
+    },
+    {
+     "aspect": "No-partition trade-off",
+     "values": [
+      "Latency versus consistency (PACELC)",
+      "Latency versus consistency (PACELC)"
+     ],
+     "winner": -1,
+     "winner_note": "The Content applies the same trade-off to both"
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "A partition occurs and stale reads are unacceptable",
+    "recommendation": "Use a CP system",
+    "reason": "CP refuses some requests rather than return stale data",
+    "color": "blue"
+   },
+   {
+    "scenario": "A partition occurs and answering every request matters more",
+    "recommendation": "Use an AP system",
+    "reason": "AP keeps answering but may return stale data and reconciles later",
+    "color": "green"
+   },
+   {
+    "scenario": "There is no partition and latency matters",
+    "recommendation": "Weigh latency against consistency",
+    "reason": "PACELC adds latency versus consistency when there is no partition",
+    "color": "amber"
+   },
+   {
+    "scenario": "The database lets you tune per request and a read must see the latest write",
+    "recommendation": "Set W and R so that W + R > N",
+    "reason": "With N=3, W=2, R=2 the read overlaps the latest write",
+    "color": "purple"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Consistency",
+    "description": "Every read sees the most recent write (linearizability).",
+    "color": "blue"
+   },
+   {
+    "concept": "Availability",
+    "description": "Every request to a working node gets a non-error response.",
+    "color": "green"
+   },
+   {
+    "concept": "Partition tolerance",
+    "description": "The system keeps operating when messages between nodes are lost.",
+    "color": "amber"
+   },
+   {
+    "concept": "CP vs AP",
+    "description": "CP refuses some requests during a partition; AP keeps answering and may return stale data.",
+    "color": "purple"
+   },
+   {
+    "concept": "PACELC",
+    "description": "Extends CAP with the no-partition trade-off of latency versus consistency.",
+    "color": "blue"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A rainy railway station with a platform split in two by a rope bridge",
+  "rooms": [
+   {
+    "name": "Ticket Hall",
+    "concepts": [
+     "Consistency",
+     "Availability"
+    ],
+    "anchor": "Smell of wet wool and a clock that always shows the newest time",
+    "absurd_element": "A clerk who must answer every question in a single whisper, even when the whisper is wrong"
+   },
+   {
+    "name": "Split Platform",
+    "concepts": [
+     "Partition tolerance",
+     "Partitions cannot be ruled out"
+    ],
+    "anchor": "The rumble of tracks that suddenly falls silent",
+    "absurd_element": "Two halves of the platform shouting messages across a rope that keeps snapping"
+   },
+   {
+    "name": "CP Waiting Room",
+    "concepts": [
+     "CP",
+     "Refuses some requests"
+    ],
+    "anchor": "A cold metal bench and a sign reading Come back later",
+    "absurd_element": "A turnstile that stops anyone holding an unconfirmed ticket"
+   },
+   {
+    "name": "AP Cafe",
+    "concepts": [
+     "AP",
+     "Reconciles later"
+    ],
+    "anchor": "Warm coffee steam and ledger pages being stitched together after closing",
+    "absurd_element": "A barista who serves yesterday's orders and then fixes the receipt at closing time"
+   },
+   {
+    "name": "Quorum Vault",
+    "concepts": [
+     "W + R > N",
+     "N=3, W=2, R=2"
+    ],
+    "anchor": "A heavy iron door that only opens when two of three keys turn together",
+    "absurd_element": "Three guards who must each confirm a write, and any two of them overlap with the reader"
+   }
+  ]
+ }
+}

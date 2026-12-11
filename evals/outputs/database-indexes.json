@@ -1,0 +1,472 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "An index is a separate sorted or hashed structure that lets the database find rows without scanning the whole table, but every index costs writes, disk, and memory.",
+  "bullets": [
+   {
+    "text": "Without an index, a lookup on a million-row table reads every row. With a B-tree index it reads only a few pages.",
+    "emphasis": true
+   },
+   {
+    "text": "B-tree indexes keep keys sorted in a balanced tree and support equality lookups, range queries (BETWEEN, greater than), and ORDER BY.",
+    "emphasis": true
+   },
+   {
+    "text": "B-tree is the default index type in PostgreSQL and MySQL.",
+    "emphasis": false
+   },
+   {
+    "text": "Hash indexes support only equality lookups, but answer them in roughly constant time. They cannot serve range queries.",
+    "emphasis": false
+   },
+   {
+    "text": "A composite index such as (country, city) follows the leftmost prefix rule. It helps queries on country, or on country and city, but not on city alone.",
+    "emphasis": true
+   },
+   {
+    "text": "A covering index contains every column a query needs, so the database answers from the index without reading the table at all.",
+    "emphasis": false
+   },
+   {
+    "text": "Every insert, update, and delete must also update each index on the table, so write-heavy tables with many indexes get slower.",
+    "emphasis": false
+   },
+   {
+    "text": "Indexes use disk and memory, so each one is a cost you pay even when reads are fast.",
+    "emphasis": false
+   },
+   {
+    "text": "Use EXPLAIN to check whether a query actually uses an index, and add indexes for the queries you run most.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "1,000,000 rows: a lookup without an index reads every one of them",
+   "A few pages: a B-tree index lookup reads only a few pages instead of the whole table",
+   "Roughly constant time: how hash indexes answer equality lookups",
+   "2 columns: example composite index (country, city) that follows the leftmost prefix rule",
+   "Every write: each insert, update, or delete updates every index on the table"
+  ],
+  "mental_model": "A book index at the back of a textbook: you jump to the right page through a sorted list instead of reading every page, but every time the book is revised, the index itself must be updated too."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "BEAR",
+   "expansion": "Balanced Equality And Range",
+   "for_concept": "B-tree indexes: balanced sorted tree that supports equality, range queries, and ORDER BY, and is the default in PostgreSQL and MySQL"
+  },
+  {
+   "type": "acronym",
+   "acronym": "LEFT",
+   "expansion": "Leading Entries Find Targets",
+   "for_concept": "Leftmost prefix rule: a composite index only helps when the query filters on its leading columns"
+  },
+  {
+   "type": "phrase",
+   "phrase": "A covered query never wakes the table",
+   "for_concept": "Covering index: when the index holds every column needed, the database answers without reading the table"
+  }
+ ],
+ "story": {
+  "title": "The Librarian Who Refused to Read Every Book",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Impossible Shelf",
+    "narrative": "Mara ran the records desk of a library holding one million books. Every time a patron asked for a single title, she had to walk the aisles and read every spine, one by one, until she found it. The work was slow and exhausting, and the line at her desk grew longer each day.\n\nOne quiet morning she noticed that the sorted index cards in the old catalog could tell her exactly where to go. Each card pointed to a shelf, and the cards were arranged in a balanced tree of sorted order, so she could reach the right section after reading only a few shelves.",
+    "concepts_encoded": [
+     "full scan without an index",
+     "B-tree index reads only a few pages"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "Sorted Is Not Always Needed",
+    "narrative": "Some patrons only ever asked for one exact title, never a range. For them Mara built a separate card drawer that worked like a hash: she computed a slot for each title and went straight to it. Those lookups took roughly constant time, and the drawer felt magical.\n\nBut when a patron asked for all titles between two letters, or wanted the results sorted by date, the drawer was useless. Mara realized the hash drawer could only answer exact matches, while the sorted catalog could answer ranges and ordering too.",
+    "concepts_encoded": [
+     "hash index supports only equality",
+     "B-tree supports range queries and ORDER BY"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "The Two-Key Corridor",
+    "narrative": "Mara's most frequent requests combined two keys: a country and then a city. She built a composite index on (country, city) and the desk flew. Requests that filtered by country, or by country and city together, went straight to the right section.\n\nThen a visitor asked only for the city, skipping the country entirely. The index did nothing for that request, because it was ordered by country first. It helps only when you use the leftmost prefix of the key.",
+    "concepts_encoded": [
+     "composite index",
+     "leftmost prefix rule"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Sealed Vault",
+    "narrative": "A patron wanted only the title and author for a book, and Mara noticed the index card already held both. So she built a covering index that stored every column that query needed. The answer came straight from the card, and the stacks were never touched.\n\nFor these frequent, narrow requests, the library ran faster than ever. Mara thought she had found the perfect system, and she began adding indexes for every kind of request she could imagine.",
+    "concepts_encoded": [
+     "covering index",
+     "answer from the index without reading the table"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Twist",
+    "narrative": "Every new card meant more work whenever a book arrived or left the library. Each acquisition, return, and withdrawal had to update every catalog drawer, so the back office slowed to a crawl. The shelves filled with cabinets, and the cabinets used the building's space and electricity that the reading room needed.\n\nMara finally understood the surprise: the fastest lookups were not the ones with the most indexes. The cards she built to speed up reads were the very thing making writes slow and eating disk and memory, so she kept only the indexes she ran most and checked each with EXPLAIN.",
+    "concepts_encoded": [
+     "indexes slow down inserts, updates, and deletes",
+     "indexes use disk and memory",
+     "EXPLAIN checks index use"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "How many rows in the example table where a lookup without an index reads every row?",
+   "back": "One million rows",
+   "tag": "basics"
+  },
+  {
+   "front": "How many pages does a B-tree index lookup read compared with a full scan?",
+   "back": "Only a few pages, instead of every row in the table",
+   "tag": "btree"
+  },
+  {
+   "front": "Which lookups does a B-tree index support?",
+   "back": "Equality lookups, range queries (BETWEEN, greater than), and ORDER BY",
+   "tag": "btree"
+  },
+  {
+   "front": "What is the default index type in PostgreSQL and MySQL?",
+   "back": "B-tree",
+   "tag": "btree"
+  },
+  {
+   "front": "Which lookups does a hash index support, and how fast?",
+   "back": "Only equality lookups, in roughly constant time",
+   "tag": "hash"
+  },
+  {
+   "front": "For a composite index (country, city), which queries can use it?",
+   "back": "Queries filtering on country, or on country and city together",
+   "tag": "composite"
+  },
+  {
+   "front": "For a composite index (country, city), can a query filtering only on city use it?",
+   "back": "No, the leftmost prefix rule means it does not help city alone",
+   "tag": "composite"
+  },
+  {
+   "front": "What is a covering index?",
+   "back": "An index that contains every column a query needs, so the database answers without reading the table",
+   "tag": "covering"
+  },
+  {
+   "front": "What happens to each index when a row is inserted, updated, or deleted?",
+   "back": "Each index must also be updated, so write-heavy tables with many indexes slow down",
+   "tag": "cost"
+  },
+  {
+   "front": "What else do indexes cost besides write speed?",
+   "back": "They use disk and memory",
+   "tag": "cost"
+  },
+  {
+   "front": "Which command checks whether a query actually uses an index?",
+   "back": "EXPLAIN",
+   "tag": "tools"
+  },
+  {
+   "front": "Which indexes should you add according to the Content?",
+   "back": "Indexes for the queries you run most",
+   "tag": "strategy"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A table has a composite index on (country, city). A query runs WHERE city = 'Paris' with no country filter. What happens?",
+   "options": [
+    "The index is used through the leftmost prefix rule",
+    "The index does not help, because the query does not use the leftmost prefix",
+    "The index is used only for ORDER BY",
+    "The query becomes a covering index automatically"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the leftmost prefix rule means the index helps only when the query filters on country, or on country and city. Option A is wrong because city alone is not the leftmost prefix. Option C is wrong because the Content gives no such ORDER BY-only limit. Option D is wrong because a covering index must contain every needed column, and that is a separate property."
+  },
+  {
+   "question": "The same (country, city) composite index exists. Which query can use it?",
+   "options": [
+    "WHERE city = 'Paris'",
+    "WHERE country = 'FR' AND city = 'Paris'",
+    "WHERE postcode = '75001'",
+    "WHERE population > 1000000"
+   ],
+   "correct": 1,
+   "explanation": "Correct: filtering on country and city uses the leftmost prefix. Option A fails because city alone is not a prefix. Option C uses a column that is not in the index. Option D filters on a column not in the index."
+  },
+  {
+   "question": "A table has one million rows and no index on the filtered column. How many rows does a lookup read?",
+   "options": [
+    "Only a few pages",
+    "Every row",
+    "None, because a hash is used",
+    "Half the rows on average"
+   ],
+   "correct": 1,
+   "explanation": "Correct: without an index the lookup reads every row. Option A describes a B-tree lookup, not a lookup without an index. Option C is wrong because no index exists at all, so no hash is used. Option D is an invented average that the Content does not give."
+  },
+  {
+   "question": "A query uses WHERE price BETWEEN 10 AND 20. Which index type is suitable?",
+   "options": [
+    "Hash index",
+    "B-tree index",
+    "Covering index by definition",
+    "Any index, since they all support ranges"
+   ],
+   "correct": 1,
+   "explanation": "Correct: B-tree indexes support range queries such as BETWEEN. Option A is wrong because hash indexes support only equality. Option C is wrong because a covering index describes column coverage, not a range capability. Option D is wrong because the Content says hash indexes support only equality."
+  },
+  {
+   "question": "A query needs only title and author, and an index contains exactly those two columns. What happens?",
+   "options": [
+    "The database reads the table and then the index",
+    "The database answers from the index without reading the table",
+    "The index is ignored because the query is too small",
+    "The index is used only if the query uses ORDER BY"
+   ],
+   "correct": 1,
+   "explanation": "Correct: this is a covering index, so the answer comes from the index without reading the table. Option A describes extra work the covering index avoids. Option C has no basis in the Content. Option D invents a condition the Content does not state."
+  },
+  {
+   "question": "Which index type is the default in PostgreSQL and MySQL?",
+   "options": [
+    "Hash",
+    "B-tree",
+    "Composite",
+    "Covering"
+   ],
+   "correct": 1,
+   "explanation": "Correct: B-tree is the default in both. Hash is an index type, but not the default. Composite and covering describe how an index is built or what it contains, not the default type."
+  },
+  {
+   "question": "A write-heavy table already has many indexes and you insert a new row. What must happen?",
+   "options": [
+    "Only the table is updated, and indexes are untouched",
+    "Each index on the table must also be updated",
+    "Only the most recent index is updated",
+    "Indexes are rebuilt from scratch each time"
+   ],
+   "correct": 1,
+   "explanation": "Correct: every insert, update, and delete must update each index, which slows write-heavy tables. Option A is wrong because the Content says indexes must be updated. Option C is wrong because each index is updated. Option D is wrong because the Content does not describe rebuilding."
+  },
+  {
+   "question": "Besides slowing writes, what else do indexes cost?",
+   "options": [
+    "Network bandwidth only",
+    "Disk and memory",
+    "Nothing, they are free",
+    "CPU licences"
+   ],
+   "correct": 1,
+   "explanation": "Correct: indexes use disk and memory. Option A is not in the Content. Option C contradicts the Content, which says indexes are not free. Option D is not in the Content."
+  },
+  {
+   "question": "You want to confirm a query really uses an index. What should you run?",
+   "options": [
+    "EXPLAIN",
+    "A hash index",
+    "ORDER BY",
+    "A covering index"
+   ],
+   "correct": 0,
+   "explanation": "Correct: EXPLAIN checks whether a query actually uses an index. Options B, C, and D are index types or clauses, and none of them verifies index usage."
+  },
+  {
+   "question": "You have limited time to add indexes to a busy database. Where should you start?",
+   "options": [
+    "Every column in the table",
+    "The queries you run most",
+    "Only the columns with hash indexes",
+    "The rarest queries first"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the Content says to add indexes for the queries you run most. Option A ignores the write cost of each index. Option C is wrong because it chooses an index type, not a query. Option D reverses the advice, since rare queries gain the least from an index."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "B-tree vs Hash",
+   "headers": [
+    "Aspect",
+    "B-tree",
+    "Hash"
+   ],
+   "rows": [
+    {
+     "aspect": "Equality lookups",
+     "values": [
+      "Supported, reads only a few pages",
+      "Supported, roughly constant time"
+     ],
+     "winner": 1,
+     "winner_note": "The Content says hash answers equality in roughly constant time"
+    },
+    {
+     "aspect": "Range queries (BETWEEN, greater than)",
+     "values": [
+      "Supported",
+      "Not supported"
+     ],
+     "winner": 0,
+     "winner_note": "Only B-tree indexes support range queries"
+    },
+    {
+     "aspect": "ORDER BY",
+     "values": [
+      "Supported",
+      "Not mentioned as supported"
+     ],
+     "winner": 0,
+     "winner_note": "The Content lists ORDER BY as a B-tree capability"
+    },
+    {
+     "aspect": "Default in PostgreSQL and MySQL",
+     "values": [
+      "Yes",
+      "No"
+     ],
+     "winner": 0,
+     "winner_note": "B-tree is the default index type in both systems"
+    },
+    {
+     "aspect": "Structure",
+     "values": [
+      "Keys kept sorted in a balanced tree",
+      "Supports only equality lookups"
+     ],
+     "winner": -1,
+     "winner_note": "Different designs for different query shapes, so neither wins outright"
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "Queries only ever match one exact value and never use ranges",
+    "recommendation": "Consider a hash index",
+    "reason": "It answers equality lookups in roughly constant time",
+    "color": "blue"
+   },
+   {
+    "scenario": "Queries use BETWEEN, greater than, or ORDER BY",
+    "recommendation": "Use a B-tree index",
+    "reason": "B-tree supports range queries and ORDER BY, which hash cannot",
+    "color": "amber"
+   },
+   {
+    "scenario": "A composite index (country, city) exists but a query filters only on city",
+    "recommendation": "Add a separate index that leads with city",
+    "reason": "The leftmost prefix rule means the composite index does not help city alone",
+    "color": "green"
+   },
+   {
+    "scenario": "A write-heavy table already has many indexes",
+    "recommendation": "Remove indexes that the frequent queries do not need",
+    "reason": "Every insert, update, and delete updates each index, and indexes use disk and memory",
+    "color": "purple"
+   },
+   {
+    "scenario": "A frequent query needs only a few columns that one index can hold",
+    "recommendation": "Use a covering index",
+    "reason": "The database answers from the index without reading the table",
+    "color": "green"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Full scan",
+    "description": "Without an index, a lookup reads every row, such as all one million rows in the example.",
+    "color": "blue"
+   },
+   {
+    "concept": "B-tree index",
+    "description": "A balanced tree of sorted keys that supports equality, ranges, and ORDER BY, and is the default in PostgreSQL and MySQL.",
+    "color": "green"
+   },
+   {
+    "concept": "Hash index",
+    "description": "An index that supports only equality lookups, answered in roughly constant time.",
+    "color": "purple"
+   },
+   {
+    "concept": "Composite index",
+    "description": "An index over several columns, such as (country, city), that follows the leftmost prefix rule.",
+    "color": "amber"
+   },
+   {
+    "concept": "Covering index",
+    "description": "An index holding every column a query needs, so the table is never read.",
+    "color": "green"
+   },
+   {
+    "concept": "Write overhead",
+    "description": "Every insert, update, and delete must update each index, and indexes use disk and memory.",
+    "color": "amber"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A dusty municipal library with one million books, a sorted card catalog, and creaking wooden floors",
+  "rooms": [
+   {
+    "name": "Reading Room",
+    "concepts": [
+     "full scan without an index",
+     "B-tree reads only a few pages"
+    ],
+    "anchor": "The smell of old paper and the sound of a clerk reading every spine aloud, one by one",
+    "absurd_element": "The clerk is wearing a tie made of catalog cards, and every card hums the word sorted"
+   },
+   {
+    "name": "Card Drawer",
+    "concepts": [
+     "hash index for equality only",
+     "roughly constant time"
+    ],
+    "anchor": "A cold brass drawer that clicks open the instant you name the exact title",
+    "absurd_element": "The drawer refuses to open for any title that starts with a letter between A and M, because it only knows exact names"
+   },
+   {
+    "name": "Corridor of Two Keys",
+    "concepts": [
+     "composite index (country, city)",
+     "leftmost prefix rule"
+    ],
+    "anchor": "A long corridor where the signs read country first, then city, and footsteps echo only when you start at the first sign",
+    "absurd_element": "A visitor who skips the first sign walks in circles, because the corridor only guides people who start at the beginning"
+   },
+   {
+    "name": "Sealed Vault",
+    "concepts": [
+     "covering index",
+     "answer without reading the table"
+    ],
+    "anchor": "A velvet-lined vault where the answer is already written on the wall, cool to the touch",
+    "absurd_element": "The shelves behind the vault have been asleep for years, and no one dares to wake them"
+   },
+   {
+    "name": "Maintenance Closet",
+    "concepts": [
+     "every write updates each index",
+     "disk and memory cost",
+     "EXPLAIN checks usage"
+    ],
+    "anchor": "A humming closet full of cabinets that gets warmer each time a book arrives, with a ledger that explains each cabinet",
+    "absurd_element": "Every cabinet is labeled with the name of a librarian who has not worked here for years, and the ledger is a talking parrot that reads them back"
+   }
+  ]
+ }
+}

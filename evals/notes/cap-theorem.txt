@@ -1,0 +1,11 @@
+CAP theorem
+
+The CAP theorem says that when a network partition happens in a distributed data store, the system must choose between consistency and availability.
+
+Consistency here means every read sees the most recent write (linearizability). Availability means every request to a working node gets a non-error response. Partition tolerance means the system keeps operating when messages between nodes are lost.
+
+Partitions cannot be ruled out in real networks, so the practical choice is CP or AP during a partition. A CP system (for example ZooKeeper or etcd) refuses some requests rather than return stale data. An AP system (for example Cassandra or DynamoDB with default settings) keeps answering but may return stale data, and reconciles later.
+
+When there is no partition, the trade-off becomes latency versus consistency; the PACELC model adds this case.
+
+Many databases let you tune the choice per request. With N replicas, if the write quorum W plus the read quorum R is greater than N, a read always overlaps the latest write. For example N=3, W=2, R=2.

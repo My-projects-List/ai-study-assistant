@@ -1,0 +1,1770 @@
+[
+ {
+  "kind": "quiz",
+  "text": "Q: A cluster has N=3, W=1, R=1. Does a read always see the latest write? | Marked correct answer: No, W+R = 2 is not greater than N = 3",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "W+R=2 is not greater than N=3, so the source's overlap rule does not guarantee a read sees the latest write",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A cluster has N=5, W=3, R=3. Does a read always see the latest write? | Marked correct answer: Yes, 3+3 = 6 is greater than 5",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "6 > 5 satisfies the source's W+R > N rule",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A cluster has N=4, W=2, R=3. Is quorum overlap guaranteed? | Marked correct answer: Yes, 2+3 = 5 is greater than 4",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "5 > 4 satisfies the source's W+R > N rule",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A 3-node cluster splits 2 vs 1. A write arrives on the 1-node side of a CP system with W=2. What happens? | Marked correct answer: It is refused, because one node cannot reach W=2 acknowledgements",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "CP systems refuse requests during a partition; a lone node cannot form a write quorum of 2",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which statement about partitions is correct? | Marked correct answer: Partitions cannot be ruled out, so the real choice is CP or AP during a partition",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Source states partitions cannot be ruled out, so the practical choice is CP or AP",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: With no partition at all, which trade-off does PACELC describe? | Marked correct answer: Latency vs consistency",
+  "id": 6,
+  "verdict": "supported",
+  "reason": "Source says PACELC covers latency vs consistency when there is no partition",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A node is up and returns data that is 10 seconds stale to every request. Under the CAP definition, is it available? | Marked correct answer: Yes, it returns non-error responses",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Availability is defined as a non-error response; staleness is not part of the definition",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: N=3, W=3, R=1. Which statement is true? | Marked correct answer: Reads always see the latest write since W+R = 4 > 3, but one node down blocks all writes",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "4 > 3 satisfies the overlap rule; a write quorum of all 3 replicas cannot be met with one node down",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which CAP classification is correctly matched? | Marked correct answer: etcd: CP",
+  "id": 9,
+  "verdict": "supported",
+  "reason": "Source names etcd as a CP system",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which statement about Cassandra with default settings during a partition is correct? | Marked correct answer: It keeps answering, may return stale data, and reconciles later",
+  "id": 10,
+  "verdict": "supported",
+  "reason": "Matches the source's description of AP systems such as Cassandra with default settings",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In CAP, what does consistency mean? | Back: Every read sees the most recent write (linearizability).",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Matches the source's definition verbatim",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In CAP, what must a working node return for availability? | Back: A non-error response to every request. The response may still be stale.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Matches the availability definition; AP systems may return stale data",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Can a real network distributed system choose CA? | Back: No. Partitions cannot be ruled out on real networks, so the practical choice is CP or AP during a partition.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Follows from the statement that partitions cannot be ruled out, leaving CP or AP",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: N=3, W=2, R=2: does every read overlap the latest write? | Back: Yes. W+R = 4, which is greater than N = 3.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "This is the source's own example: 4 > 3",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: N=5, W=2, R=2: is overlap guaranteed? | Back: No. W+R = 4 is not greater than N = 5, so a read can miss the latest write.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "4 is not greater than 5, so the overlap rule does not hold",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: N=3, W=3, R=1: is overlap guaranteed? | Back: Yes, since W+R = 4 > 3. But with one node down, writes that need all 3 acknowledgements are blocked.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "4 > 3 holds; a write quorum of 3 cannot be met with a node down",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does the W in the quorum rule stand for? | Back: Write quorum: the number of replicas that must acknowledge a write. In the example, W=2 of N=3.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Source calls W the write quorum and gives the N=3, W=2 example; 'acknowledge' is the direct meaning of a write quorum",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: PACELC: what is the Else case? | Back: When there is no partition, the trade-off is latency vs consistency.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Matches the source's PACELC statement",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which two CP systems does the source name? | Back: ZooKeeper and etcd. They refuse some requests rather than return stale data.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source names ZooKeeper and etcd as CP systems that refuse requests rather than return stale data",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which two AP systems does the source name? | Back: Cassandra and DynamoDB with default settings. They keep answering, may return stale data, and reconcile later.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Source names Cassandra and DynamoDB with default settings, with this behavior",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Under a partition, what does a CP system do with a request it cannot verify? | Back: It refuses the request with an error rather than returning stale data.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "CP systems refuse requests rather than return stale data; a refusal is a non-success response",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Does CAP require giving up consistency forever? | Back: No. The choice applies during a partition only. Without one, the trade-off is latency vs consistency.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "The source frames the choice as applying during a partition, with latency vs consistency otherwise",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Is a node that returns 10-second-stale data to every request available under CAP? | Back: Yes. It returns non-error responses, so it satisfies the availability definition even though the data is stale.",
+  "id": 23,
+  "verdict": "supported",
+  "reason": "Availability only requires non-error responses",
+  "note": "cap-theorem"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The breaker threshold is 50% of the last 20 calls. The window has 20 calls with 9 failures. Does the breaker open? | Marked correct answer: No, because 9 of 20 is 45%, below the 50% threshold",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "9/20 = 45%, which does not cross the source's example 50% threshold.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The breaker is Open with a 30-second cool-down. A request arrives 10 seconds after opening. What happens? | Marked correct answer: It fails immediately and returns the fallback",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Within the 30s cool-down the breaker is Open, so calls fail immediately, usually with a fallback.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The cool-down is 30 seconds. The breaker entered Open at t=0. When does Half-Open begin? | Marked correct answer: At t=30 seconds",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Source says the breaker moves to half-open after the cool-down period (example 30 seconds).",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The breaker is Half-Open and the first trial call succeeds, but the second times out. What state results? | Marked correct answer: Open, because any Half-Open failure reopens the breaker",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Source: if trial calls succeed it closes, otherwise it opens again; a timeout counts as a failure.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A service call normally takes 200ms but hangs with no timeout configured. Why might the breaker never trip? | Marked correct answer: Because hanging calls never complete, so they are never recorded as failures",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Source says timeouts are needed so a slow call counts as a failure; without one, hanging calls are not counted.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The breaker opens with the threshold at 50% of 20 calls. The window now has 10 failures and 10 successes. Is the threshold met exactly? | Marked correct answer: Yes, 10 of 20 is exactly 50%, so the threshold is reached",
+  "id": 6,
+  "verdict": "partial",
+  "reason": "The arithmetic is right, but the source says failures must 'cross' the threshold, so it is unclear whether exactly 50% trips the breaker.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Half-Open is allowing a few trial calls. Which number is the source's example for the open-to-half-open delay? | Marked correct answer: 30 seconds",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source gives 30 seconds as the example cool-down before half-open.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Three clients all retry a failing service at exactly 1, 2, and 4 seconds with no jitter. What problem does this cause? | Marked correct answer: All clients hit the recovering service at the same instants, creating synchronized load spikes",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Source says jitter prevents clients from retrying in lockstep; synchronized spikes follow directly.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A bulkhead gives each dependency its own thread pool of 10 threads. Dependency A hangs completely. How many threads can Dependency B still use? | Marked correct answer: 10, because B has its own pool",
+  "id": 9,
+  "verdict": "supported",
+  "reason": "Bulkheads use separate thread pools per dependency, so B keeps its own pool.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A team uses Netflix Hystrix in a new Java service. What does the source recommend? | Marked correct answer: Use Resilience4j, since Hystrix is in maintenance mode",
+  "id": 10,
+  "verdict": "partial",
+  "reason": "Source states Resilience4j replaced Hystrix, which is in maintenance mode, but makes no explicit recommendation.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the default example failure threshold for opening the breaker in the source? | Back: 50% of the last 20 calls.",
+  "id": 11,
+  "verdict": "partial",
+  "reason": "Source gives 50% of the last 20 calls only as an example, not as a default.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How long is the example cool-down period before Open moves to Half-Open? | Back: 30 seconds.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Source gives 30 seconds as the example cool-down.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What are the three states of a circuit breaker? | Back: Closed, Open, and Half-Open.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Source lists Closed, Open and Half-open.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In Closed state, what happens to calls and failures? | Back: Calls pass through to the dependency, and failures are counted against the threshold.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Source: calls pass through and failures are counted.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens to calls while the breaker is Open? | Back: They fail immediately without touching the dependency, usually returning a fallback such as cached data or a default.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Matches the source's description of the Open state.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens in Half-Open if the trial calls succeed? | Back: The breaker closes and normal traffic resumes.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Source: if trial calls succeed the breaker closes; normal pass-through follows from the Closed state.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens in Half-Open if any trial call fails? | Back: The breaker opens again.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Source: otherwise it opens again.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why must a circuit breaker be combined with timeouts? | Back: So that a slow call counts as a failure. Without a timeout, slow calls never register as failures and the breaker never trips.",
+  "id": 18,
+  "verdict": "partial",
+  "reason": "Source says breakers 'work best' with timeouts, not that they must; 'never trips' is an added claim.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What problem do retries with exponential backoff and jitter solve? | Back: They prevent clients from retrying in lockstep, which would hammer a recovering dependency all at once.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source says backoff and jitter keep clients from retrying in lockstep.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is a bulkhead in this pattern? | Back: Separate thread pools per dependency, so one bad dependency cannot consume every thread.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Matches the source's bulkhead definition.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does a circuit breaker stop, and why? | Back: It stops calling a clearly unhealthy dependency, so slow or failing calls do not tie up threads and connections and cascade the failure to callers.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "Source: it stops calling an unhealthy dependency because waiting ties up threads and connections and the failure spreads.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which Java library replaced Netflix Hystrix for circuit breakers? | Back: Resilience4j. Hystrix is in maintenance mode.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Source: Resilience4j replaced Netflix Hystrix, which is in maintenance mode.",
+  "note": "circuit-breaker"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Using plain modulo hashing, you go from 9 servers to 10 servers. Roughly what fraction of keys change servers? | Marked correct answer: About 9/10 of keys",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "Source says almost every key moves when N changes; ~9/10 follows directly.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A consistent hash ring has 10 servers and one more joins. About what fraction of keys move? | Marked correct answer: About 1/N, roughly one tenth here",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Source states about 1/N of keys move when a server is added.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Two physical servers each have 150 virtual nodes on the ring. A third joins with 150 virtual nodes. About what share of keys moves to the new server? | Marked correct answer: About 1/3 of keys",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Equal virtual nodes across 3 servers gives ~1/N = 1/3, consistent with the source.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: With R=3, the next points clockwise from a key are S1 (virtual node), S1 (virtual node), S2, S3. How many distinct physical servers store the key? | Marked correct answer: Three, skipping the repeated S1 point",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Source says the key is stored on the next R distinct servers clockwise.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: On a plain ring with 4 servers and no virtual nodes, what is true about load? | Marked correct answer: Shares can differ widely because servers land at random points",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Source says a plain ring spreads load unevenly because servers land at random points.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Machine A has twice the capacity of Machine B. Which virtual node allocation is sensible? | Marked correct answer: A gets roughly twice as many virtual nodes as B",
+  "id": 6,
+  "verdict": "partial",
+  "reason": "Source says a bigger machine takes more virtual nodes but does not state proportional (2x) allocation.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: What is the per-lookup cost of rendezvous hashing with 50 servers? | Marked correct answer: O(50), one score computed per server",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source states each rendezvous lookup costs O(N).",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Using rendezvous hashing, you add one new server. Which keys move? | Marked correct answer: Only keys where the new server now scores highest, about 1/N of keys",
+  "id": 8,
+  "verdict": "unsupported",
+  "reason": "Source does not describe which keys move when a server is added under rendezvous hashing.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A cache has 10 servers using consistent hashing and one server crashes. Why does this beat modulo hashing? | Marked correct answer: Only keys that lived on the dead server need a new home, about 1/N of keys",
+  "id": 9,
+  "verdict": "partial",
+  "reason": "Source only describes server addition for consistent hashing; the removal/crash case is not stated.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: With replication factor R=3 and 10 servers, a key's replica list includes a failed server. Roughly what share of keys must be re-replicated? | Marked correct answer: About R/N, roughly 3 in 10 of keys",
+  "id": 10,
+  "verdict": "unsupported",
+  "reason": "Source gives no R/N re-replication figure.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: With plain modulo hashing, roughly what fraction of keys move when N goes from 9 to 10 servers? | Back: About 9/10 of keys, since a key stays only when hash mod 9 equals hash mod 10, which is roughly 1/10 of keys.",
+  "id": 11,
+  "verdict": "partial",
+  "reason": "Answer fits the source, but the hash mod 9 equals hash mod 10 explanation is not in the source.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: On average, what fraction of keys move when one server joins a consistent hash ring of N servers? | Back: About 1/N of keys, limited to the arc between the new server and its counter-clockwise neighbor.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Source states 1/N on average, between the new server and its counter-clockwise neighbor.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which server owns a key on a consistent hash ring? | Back: The first server found clockwise from the key's position on the ring.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Source states a key belongs to the first server clockwise.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many virtual nodes per physical server does the source recommend for even load? | Back: 100 to 200 points per server on the ring.",
+  "id": 14,
+  "verdict": "partial",
+  "reason": "Source gives 100 to 200 only as an example, not a recommendation.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why does a plain ring without virtual nodes spread load unevenly? | Back: Servers land at random points, so their arcs differ in size. Virtual nodes place each server many times to even out the shares.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Matches the source's explanation of uneven load and the virtual node fix.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: A bigger machine should get what share of virtual nodes compared with a smaller one? | Back: More virtual nodes in proportion to its capacity, so it takes a larger share of keys.",
+  "id": 16,
+  "verdict": "partial",
+  "reason": "Source says more virtual nodes but does not say in proportion to capacity.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: When one server is removed from a ring, where do its keys go? | Back: To its clockwise successor, and only that server's keys move, about 1/N of all keys.",
+  "id": 17,
+  "verdict": "partial",
+  "reason": "Source does not describe removal on the ring; successor and 1/N for removal are inferred.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: With replication factor R=3, how many distinct physical servers store each key? | Back: Three: the next 3 distinct servers clockwise, skipping virtual nodes of servers already chosen.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Source says the next R distinct servers clockwise; skipping duplicates follows from 'distinct'.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which two systems use next-R-clockwise replication? | Back: Amazon Dynamo and Apache Cassandra.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source names Amazon Dynamo and Apache Cassandra.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the per-lookup cost of rendezvous (highest random weight) hashing? | Back: O(N): compute hash(key, server) for every server and pick the highest score. No ring is needed.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Source states O(N) lookup, scoring hash(key, server) and picking the highest, with no ring.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How does a sorted ring usually find the owner of a key in terms of P total virtual points? | Back: O(log P) using binary search over the sorted ring points.",
+  "id": 21,
+  "verdict": "unsupported",
+  "reason": "Source does not mention a sorted ring, binary search or O(log P) lookup.",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the highest random weight rule in rendezvous hashing? | Back: Each key goes to the server with the highest hash(key, server) score.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Source states each key goes to the server with the highest hash(key, server).",
+  "note": "consistent-hashing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A composite index exists on (country, city). Which query can use it? | Marked correct answer: WHERE country = 'FR' AND city = 'Lyon'",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "Leftmost prefix rule: the index helps queries filtering on country and city.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A table has 1,000,000 rows and no index on the column you filter. How many rows does an equality lookup read? | Marked correct answer: All 1,000,000 rows",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "The source says a lookup on a million-row table without an index reads every row.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which query can a hash index NOT serve? | Marked correct answer: WHERE id BETWEEN 1 AND 9",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Hash indexes support only equality lookups, and BETWEEN is a range query.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: An index covers (user_id, email). Which statement about SELECT email FROM users WHERE user_id = 7 is correct? | Marked correct answer: Covered, because both user_id and email are in the index",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "The query needs only user_id and email, which are both in the index, so it is covering by the source's definition.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A table has 5 indexes. How many index entries must one INSERT write, not counting the table row? | Marked correct answer: 5 entries, one in each index",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Every insert must also update each index, which means one entry per index.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: An index exists on (a, b, c). Which description of WHERE a = 1 AND c = 2 is correct? | Marked correct answer: It seeks on a=1, then filters c within that range",
+  "id": 6,
+  "verdict": "partial",
+  "reason": "The source covers the leftmost prefix rule but does not describe seeking on a and then filtering c within that range.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: There is an index on created_at. Which plan is most likely for WHERE created_at > '2026-01-01' ORDER BY created_at DESC LIMIT 10? | Marked correct answer: Walk the index backward from the top and stop after 10 rows",
+  "id": 7,
+  "verdict": "partial",
+  "reason": "The source says B-trees support range queries and ORDER BY, but it does not mention backward index walks or stopping early for LIMIT.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which index type gives roughly constant-time equality lookups but cannot answer ORDER BY? | Marked correct answer: Hash",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Hash indexes give roughly constant-time equality lookups and support only equality, so they cannot serve ORDER BY.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A query runs on an indexed column, but EXPLAIN shows a full table scan. What is the most likely cause? | Marked correct answer: The planner chose a scan, for example because the query wraps the column in a function or estimates the scan is cheaper",
+  "id": 9,
+  "verdict": "unsupported",
+  "reason": "The source only says to use EXPLAIN to check index use. Planner choices, function-wrapped columns and cost estimates are not mentioned.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many rows does a full scan read on a 1,000,000-row table with no index? | Back: All 1,000,000 rows, because the database must check each one.",
+  "id": 10,
+  "verdict": "supported",
+  "reason": "Without an index, a lookup reads every row.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many pages does a B-tree lookup read on a large table instead of the whole table? | Back: Only a few pages, by following sorted keys down the tree.",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "A B-tree index reads only a few pages, and keys are kept sorted in a balanced tree.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which three query shapes does a B-tree index support? | Back: Equality lookups, range queries (BETWEEN, greater than) and ORDER BY.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Stated directly in the source.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which index type is the default in both PostgreSQL and MySQL? | Back: B-tree.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "B-tree is the default in PostgreSQL and MySQL.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the only query type a hash index supports, and how fast is it? | Back: Equality lookups (for example WHERE id = 42), in roughly constant time.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Equality only, in roughly constant time. The WHERE clause is just an illustrative example.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: For a composite index (country, city), does WHERE city = 'Lyon' alone use it? | Back: No. Under the leftmost prefix rule, the index helps only when country is filtered, alone or together with city.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Leftmost prefix rule: the index does not help with city alone.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: For a composite index (country, city), which two filter patterns does it help? | Back: Filters on country alone, and filters on country and city together.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "The source lists country alone and country with city.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: For an index on (a, b, c), what happens to a query filtered only on b? | Back: The index cannot seek on b directly, because the leftmost column a is missing from the filter.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Follows directly from the leftmost prefix rule.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is a covering index? | Back: An index that contains every column a query needs, so the database answers without reading the table.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Matches the source's definition of a covering index.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many index updates does one INSERT cause on a table with 5 indexes? | Back: 5 index entries, plus the table row itself, because every index must be updated.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Every insert must update each index.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why do indexes slow down writes? | Back: Each insert, update or delete must also update every index on the table.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Stated directly in the source.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which tool shows whether a query actually uses an index? | Back: EXPLAIN.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "The source says to use EXPLAIN to check whether a query uses an index.",
+  "note": "database-indexes"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A client sends a POST payment with key K. The server charges the card and crashes before saving K. The client retries with K. What is the most likely outcome? | Marked correct answer: The server charges the card again",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "Follows from the atomicity requirement: if K is not saved with the charge, the retry looks new and the card is charged again.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Stripe retains idempotency keys for how long? | Marked correct answer: 24 hours",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Source states Stripe keeps keys for 24 hours.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A client retries a failed request three times. How many idempotency keys should it use? | Marked correct answer: One, shared by all attempts of the same logical operation",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Source says one unique ID per logical operation, so all retries share it.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which HTTP method is idempotent by design? | Marked correct answer: PUT",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Source lists PUT as idempotent by design.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A consumer receives the same message twice from an at-least-once queue. The handler does 'counter = counter + 1'. What is the result? | Marked correct answer: Counter increases twice",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "At-least-once delivery plus a non-idempotent increment means it applies twice.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which is safer for a redelivered message: 'set status = shipped' or 'increment shipments_count'? | Marked correct answer: Set status, because repeating it yields the same state",
+  "id": 6,
+  "verdict": "supported",
+  "reason": "Source gives setting a status over incrementing a counter as the naturally idempotent option.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A unique constraint on the key column is used. A duplicate insert happens. What is the expected behavior? | Marked correct answer: The duplicate insert fails",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source says a unique constraint makes a duplicate insert fail.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A customer retries a payment with a key that is 3 days old, after a 24-hour retention window. What is the risk? | Marked correct answer: The server may treat it as new and charge again",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Follows directly: once the key is no longer stored, the server cannot match it and may repeat the work.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A $120 order is retried by plain POST after an unknown outcome. Assuming one retry succeeds as a duplicate charge, what is the total? | Marked correct answer: $240",
+  "id": 9,
+  "verdict": "supported",
+  "reason": "The $120 is a hypothetical premise. A duplicate charge doubles it, which matches the source's warning about double charges.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: What should a client do after a dropped connection on a non-idempotent request with no key? | Marked correct answer: It cannot know whether the server acted, so it should not blindly retry",
+  "id": 10,
+  "verdict": "supported",
+  "reason": "Source says the client cannot tell whether it was charged, and a retry may charge twice.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which HTTP methods are idempotent by design? | Back: GET, PUT and DELETE. POST usually is not.",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Matches the source exactly.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many times does a client reuse one idempotency key for a logical operation? | Back: Every retry of that operation uses the same key. A new logical operation gets a new key.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Follows from one unique ID per logical operation.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How long does Stripe keep idempotency keys? | Back: 24 hours.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Source states 24 hours.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What format is a common idempotency key? | Back: A client-generated unique ID, such as a UUID, sent in a request header.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Source: a client-generated unique ID such as a UUID, sent in a header.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does the server store alongside an idempotency key? | Back: The result of the original operation, so duplicate requests can return it.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Source: the server stores the key with the result.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What should happen when a duplicate key arrives? | Back: The server returns the stored result and does not repeat the work.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Source: the server returns the stored result instead of repeating the work.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why must the key and side effect be recorded atomically? | Back: If the server crashes between charging and saving the key, a retry looks new and repeats the side effect.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Follows directly from why the source requires atomic recording.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How can a unique constraint help idempotency? | Back: A duplicate key insert fails at the database, preventing a second record of the same operation.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Source: a unique constraint makes a duplicate insert fail.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why are message queues a concern for idempotency? | Back: Queues deliver at least once, so the same message can arrive more than once.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source: queues deliver at least once.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How can a message consumer stay idempotent? | Back: Record processed message IDs, or make the update naturally idempotent.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Matches the source's two options.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why is 'set status to shipped' safer than 'increment counter'? | Back: Setting a value can repeat with the same result. Incrementing adds again on every repeat.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "Follows from the source's status-versus-counter example.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In the Dev example, what would a plain retry risk on a $120 order? | Back: A second charge, meaning $240 total, since POST is not idempotent by default.",
+  "id": 22,
+  "verdict": "partial",
+  "reason": "The source has no 'Dev example' and no $120 order. It also says POST 'usually' is not idempotent, not that it is not idempotent by default.",
+  "note": "idempotency"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A pool has server A with weight 5 and server B with weight 1 under weighted round robin. Out of 60 requests, how many go to A? | Marked correct answer: 50",
+  "id": 1,
+  "verdict": "partial",
+  "reason": "Source only says bigger servers get more requests; the exact proportional 5:1 split is assumed, not stated.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A Layer 4 load balancer receives two requests from one client on the same IP and port, one for /api and one for /images. Where can they go? | Marked correct answer: Possibly to the same backend, since Layer 4 cannot read the path",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Layer 4 routes by IP and port without reading the request, so it cannot separate requests by path.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: One server is handling a 10-minute upload while the others serve short requests. Which algorithm avoids piling more work onto the busy server? | Marked correct answer: Least connections, because it counts active connections",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Source says least connections picks the server with the fewest active connections and suits long requests.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A server goes down for 1 second between two health checks that run every few seconds. Will it still get traffic? | Marked correct answer: Yes, until a health check fails, so it may still receive requests",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Servers are only removed after a health check fails, and checks run every few seconds, so a brief outage between checks goes unnoticed.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A client uses IP hash for sticky sessions across 4 servers. One server is removed from the pool. What typically happens? | Marked correct answer: Many clients are remapped to different servers and lose their sticky state",
+  "id": 5,
+  "verdict": "unsupported",
+  "reason": "Source does not discuss what happens to IP hash mappings when the server pool changes.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A company runs two load balancers, both in the same availability zone. The zone has an outage. What happens? | Marked correct answer: Both can go down together, so the pair must span zones",
+  "id": 6,
+  "verdict": "partial",
+  "reason": "Source mentions a redundant pair or a managed service across zones, but never says the pair itself must span zones.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Round robin distributes 7 requests across 3 equally weighted servers. What is the distribution? | Marked correct answer: 3, 2, 2",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Round robin sends requests in turn, so 7 requests over 3 servers gives 3, 2, 2.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A health check endpoint always returns HTTP 200, even when the server's database is down. What happens? | Marked correct answer: The server stays in rotation and keeps failing real requests",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Servers are removed only when health checks fail; a check that always passes keeps a broken server in rotation.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Which AWS service is a Layer 4 load balancer? | Marked correct answer: Network Load Balancer",
+  "id": 9,
+  "verdict": "supported",
+  "reason": "Source names Network Load Balancer as the AWS layer 4 option.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Weights are 1, 1 and 2 across three servers. Out of 8 requests, how many go to the weight-2 server? | Marked correct answer: 4",
+  "id": 10,
+  "verdict": "partial",
+  "reason": "Assumes strictly proportional weighting (2/4 of 8), which the source does not state.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In one sentence, what does a load balancer do? | Back: It spreads incoming requests across several servers so none is overloaded, and it takes failed servers out of rotation.",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Matches the source definition almost verbatim.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which layer routes by IP address and port without reading the request? | Back: Layer 4. It is very fast because it never parses the request content.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Source says layer 4 routes by IP and port without reading the request and is very fast.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What can a Layer 7 load balancer route by? | Back: HTTP path, header or cookie, for example sending /api to one service and /images to another.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Matches the source, including the /api and /images example.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Is AWS Network Load Balancer Layer 4 or Layer 7? | Back: Layer 4.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Source says Network Load Balancer is layer 4.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Is AWS Application Load Balancer Layer 4 or Layer 7? | Back: Layer 7.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Source says Application Load Balancer is layer 7.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How does round robin choose the next server? | Back: It sends requests to servers in turn, one after another, regardless of their load.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Sending requests 'in turn' implies it ignores load.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: With weights 3 and 1 under weighted round robin, what share of requests goes to the weight-3 server? | Back: 3 out of every 4 requests, which is 75 percent. The weight-1 server gets 25 percent.",
+  "id": 17,
+  "verdict": "partial",
+  "reason": "The exact 75/25 split assumes proportional weighting, which the source does not specify.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which algorithm suits long-running requests of uneven length, and how does it choose? | Back: Least connections. It picks the server with the fewest active connections.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Source says least connections suits long requests and picks the server with the fewest active connections.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What behavior does IP hash give, and what is it called? | Back: It maps a client to the same server every time. This is called sticky sessions.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source says IP hash maps a client to the same server, giving sticky sessions.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How often do health checks run, and what do they call? | Back: Every few seconds, calling an endpoint on each server.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Source says health checks call an endpoint on each server every few seconds.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens to a server after it fails health checks, and when does it return? | Back: It is removed from rotation and no traffic is sent to it. It is added back when it recovers.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "Source says failing servers are removed and added back when they recover.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the minimum number of load balancers in a redundant pair? | Back: Two. Running a pair, or a managed service across availability zones, avoids a single point of failure.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "A pair is two by definition, and the source says this avoids a single point of failure.",
+  "note": "load-balancing"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A queue consumer group has 3 consumers and 6 messages arrive. What is the total number of deliveries across the group? | Marked correct answer: 6",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "Each queue message goes to exactly one consumer, so 6 messages give 6 deliveries.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A pub/sub topic has 4 subscribers and one message is published. How many total deliveries happen? | Marked correct answer: 4",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Pub/sub delivers a copy to every subscriber, so 4 subscribers give 4 deliveries.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A Kafka topic has 3 partitions. One consumer group has 5 consumers. How many consumers sit idle? | Marked correct answer: 2",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Each partition is read by only one consumer per group, so at most 3 of the 5 are active and 2 are idle.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A Kafka topic has 3 partitions and 2 consumer groups. How many times is each message read in total? | Marked correct answer: 2",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Each consumer group reads the whole topic independently, so 2 groups means 2 reads.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A consumer group joins 8 days after a message was written, and retention is 7 days. Can it read that message? | Marked correct answer: No, the message was deleted after the 7-day retention period",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Messages are kept only for the retention period, so a 7-day retention means an 8-day-old message is gone.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A consumer processes an order twice because the message was redelivered. Which property prevents a double charge? | Marked correct answer: Idempotency",
+  "id": 6,
+  "verdict": "supported",
+  "reason": "Source says at-least-once delivery means consumers should be idempotent.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A message fails every time a consumer tries it. What does a dead letter queue do? | Marked correct answer: Moves it aside so the rest of the queue keeps flowing",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "A DLQ holds repeatedly failing messages so they do not block the rest.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A new analytics service needs every order event, and the publisher must not change. Which pattern fits? | Marked correct answer: A pub/sub topic the analytics service subscribes to",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Pub/sub lets new consumers subscribe without changing the publisher.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A Kafka consumer group has 1 consumer and the topic has 4 partitions. How many partitions does that consumer read? | Marked correct answer: 4",
+  "id": 9,
+  "verdict": "supported",
+  "reason": "The group reads the whole topic, so its single consumer reads all 4 partitions.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A queue consumer is down for 2 hours. What happens to messages published during that time? | Marked correct answer: They wait in the queue until a consumer is available",
+  "id": 10,
+  "verdict": "supported",
+  "reason": "If consumers are down, messages wait in the queue.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In a queue consumer group, how many consumers receive any one message? | Back: Exactly one",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Each message goes to exactly one consumer in the group.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In pub/sub with 4 subscribers, how many copies of one published message are delivered in total? | Back: 4, one copy per subscriber",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Each subscriber gets its own copy.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How many consumers in one Kafka consumer group can read a single partition at the same time? | Back: One",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Within a group each partition is read by only one consumer.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: A Kafka topic has 3 consumer groups. How many times is each message read overall? | Back: 3 times, once per group, since each group reads the whole topic independently",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Each group reads the whole topic independently.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does a Kafka consumer's offset record? | Back: The consumer's position in the partition log, which lets it replay older messages by moving backward",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Offsets track position and allow replay of old messages.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which delivery guarantee do most systems give? | Back: At-least-once, so a message can arrive twice",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Source states most systems give at-least-once delivery, so a message can arrive twice.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why must consumers be idempotent? | Back: Because at-least-once delivery can redeliver a message, and processing it twice must not change the result",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Follows directly from at-least-once delivery and the idempotency requirement.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is a dead letter queue for? | Back: Holding messages that keep failing so they do not block the rest of the queue",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Matches the source's DLQ description.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In pub/sub, does the publisher need to change when a new subscriber is added? | Back: No. The new service subscribes to the topic and the publisher is unaffected",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "New consumers can be added without changing the publisher.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Name two queue services and two pub/sub services from the material. | Back: Queues: Amazon SQS and RabbitMQ. Pub/sub: Amazon SNS and Google Pub/Sub",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Source names SQS and RabbitMQ as queues, SNS and Google Pub/Sub as pub/sub.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How long does Kafka keep messages by default? | Back: 168 hours (7 days), set by log.retention.hours, whether or not they were read",
+  "id": 21,
+  "verdict": "partial",
+  "reason": "Source mentions a retention period but not a 168-hour/7-day default or the log.retention.hours setting.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens to messages in a queue when its consumers are slow or down? | Back: They wait in the queue until a consumer is available, because producers and consumers are decoupled in time",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Producers and consumers are decoupled in time, so messages wait in the queue.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In a Kafka topic with 3 partitions, how many consumers in one group can do useful work at once? | Back: At most 3, because each partition has only one reader per group",
+  "id": 23,
+  "verdict": "supported",
+  "reason": "One reader per partition per group caps useful consumers at 3.",
+  "note": "message-queues-vs-pubsub"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A fixed window allows 100 requests per minute. A client sends 100 requests at 00:59.9 and another 100 at 01:00.1. How many are admitted in that 0.2-second span? | Marked correct answer: 200",
+  "id": 1,
+  "verdict": "supported",
+  "reason": "Source says a fixed-window client can send twice the limit around a window boundary.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A sliding window counter allows 100/min. The previous window had 80 requests, the current window has 30, and you are 25% into the current window. What is the estimate and the decision? | Marked correct answer: Estimated 90, admitted",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Blending by window position gives 80*0.75+30=90. That is under 100, so the request is admitted.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A token bucket has capacity 10 and refill 2/s. It has been idle for 3 seconds (so it is full), then 15 requests arrive at once. How many are admitted instantly? | Marked correct answer: 10",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Token bucket allows bursts up to the bucket size, so 10 are admitted.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A token bucket has capacity 3 and refill 1 token/s, and it is empty at t=0. Requests arrive at t=0.9s and t=1.0s. What happens? | Marked correct answer: 0.9s rejected, 1.0s admitted",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "At 1 token/s from empty there are 0.9 tokens at 0.9s (reject) and 1 token at 1.0s (admit), since each request spends one token.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A leaky bucket has a queue of 20 and drains at 5/s. 50 requests arrive simultaneously. How many are dropped? | Marked correct answer: 30",
+  "id": 5,
+  "verdict": "partial",
+  "reason": "Source says leaky bucket queues requests but never says the queue is bounded or that overflow is dropped.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A token bucket has capacity 100 and refill 5/s. A client bursts 100 requests at t=0 after being idle. How many total requests are admitted in the first 10 seconds? | Marked correct answer: 150",
+  "id": 6,
+  "verdict": "supported",
+  "reason": "Follows from the refill mechanics: 100 from the full bucket plus 5/s for 10s gives 150, assuming continuous demand.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Two Redis-backed servers each read the counter as 99 with limit 100, and neither uses atomic logic. What is the likely outcome? | Marked correct answer: Both admitted, counter 101 (limit broken)",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source says atomic updates stop two servers from both admitting the last request. Without them, both admit.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A response is 429 with Retry-After: 30. Which client behavior is best? | Marked correct answer: Wait at least 30 seconds, add random jitter, then retry",
+  "id": 8,
+  "verdict": "partial",
+  "reason": "Source mentions 429 and Retry-After but not jitter or client retry strategy.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A sliding window log allows 1000 requests per 60 seconds per client. At most, how many timestamps does one client's log hold? | Marked correct answer: 1000",
+  "id": 9,
+  "verdict": "partial",
+  "reason": "Source says one timestamp per request. The answer of 1000 assumes only admitted requests are logged, which the source does not state.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A fixed window key is updated with separate INCR and EXPIRE commands, and the process crashes between them. What happens next? | Marked correct answer: The key never expires and the counter keeps growing, so the client stays blocked",
+  "id": 10,
+  "verdict": "unsupported",
+  "reason": "Source does not mention INCR/EXPIRE, TTLs or crash behavior.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which HTTP status code signals a rate-limited request, and which response header tells the client when to retry? | Back: 429 Too Many Requests; the Retry-After header (seconds or an HTTP date).",
+  "id": 11,
+  "verdict": "partial",
+  "reason": "429 and Retry-After are in the source. The 'seconds or an HTTP date' format detail is not.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Fixed window limit is 100 per minute. What is the worst-case number of requests admitted within about 1 second straddling a minute boundary? | Back: Up to 200: 100 at the end of one window plus 100 at the start of the next.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Source says up to twice the limit around a window boundary.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Sliding window counter: limit 100/min, previous window had 80, current window has 30, and you are 25% into the current window. What is the estimated count? | Back: 80 x 0.75 + 30 = 90. Estimated 90 is under 100, so the request is admitted.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Follows from blending previous and current counts by position in the window.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How much memory does a sliding window log use per client, and how does it scale? | Back: One timestamp per admitted request in the window, so memory grows proportionally with request rate.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Source says one timestamp per request, with memory proportional to request rate.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Token bucket with capacity 10 and refill 2 tokens/s starts full. How many requests can pass instantly, and what is the sustained rate? | Back: 10 instantly (the bucket size), then 2 per second on average.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Bursts up to bucket size, and the average rate is enforced by the steady refill.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Token bucket with capacity 3 and refill 1 token/s starts empty at t=0. Is a request at t=0.5s admitted? What about one at t=1.0s? | Back: No at 0.5s (only 0.5 tokens). Yes at 1.0s (one full token).",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Follows from the steady refill and one token per request.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Leaky bucket with a queue of 20 and drain rate 5/s receives 50 requests at once. How many are dropped immediately? | Back: 30. The queue holds 20 and the other 30 overflow and are rejected.",
+  "id": 17,
+  "verdict": "partial",
+  "reason": "Source never says the leaky bucket queue is bounded or that overflow is rejected.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: How does a leaky bucket treat a burst differently from a token bucket? | Back: Leaky bucket queues and drains at a constant rate, smoothing the burst. Token bucket lets the burst through immediately, up to bucket capacity.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Source contrasts the leaky bucket smoothing bursts with the token bucket allowing bursts up to bucket size.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why must the check and the increment be atomic in a clustered Redis-backed limiter? | Back: Otherwise two servers can both read 99 with limit 100, both admit, and the counter ends at 101. A Lua script runs as one unit so only one can take the last slot.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source mentions atomic updates via a Lua script so two servers cannot both admit the last request.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: A fixed window key is updated with separate INCR and EXPIRE commands. What goes wrong if the process crashes between them? | Back: The key never gets a TTL, so the counter never resets and the client stays blocked forever. Use an atomic script to set both.",
+  "id": 20,
+  "verdict": "unsupported",
+  "reason": "Source does not cover INCR/EXPIRE or missing TTLs.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Which rate-limiting algorithm do most API gateways use, and why? | Back: Token bucket: it permits short bursts up to capacity while enforcing the average rate with constant memory.",
+  "id": 21,
+  "verdict": "partial",
+  "reason": "Token bucket, bursts and average rate are in the source. 'Constant memory' is not stated for the token bucket.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: A limit of 1000 requests per hour corresponds to what average rate in requests per second? | Back: 1000 / 3600, about 0.28 requests per second.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Simple unit conversion: 1000/3600 is about 0.28/s. It is not tied to a source claim, but it is correct.",
+  "note": "rate-limiting"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A chunk is a few hundred tokens long and neighbouring chunks overlap. Why keep the overlap? | Marked correct answer: It reduces the chance that a relevant passage is split across a boundary and lost",
+  "id": 1,
+  "verdict": "partial",
+  "reason": "Source mentions overlap but never explains why it is used",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A user asks about product code ZX-9921. Which search setup is most likely to find the exact chunk? | Marked correct answer: Hybrid search, combining vector similarity with BM25 keyword matching",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Source says hybrid search with BM25 helps with exact terms such as product codes",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A system retrieves the top 5 chunks, then removes chunks the user cannot read before building the prompt. Is this equivalent to filtering before retrieval? | Marked correct answer: No, restricted text may already have been ranked, scored, or processed, and filtering before retrieval is the required design",
+  "id": 3,
+  "verdict": "partial",
+  "reason": "Source says filter before retrieval, but the claim about restricted text being ranked, scored or processed is not in the source",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The answer is fluent and cites a chunk, but the cited chunk does not mention the claim being made. Which evaluation question fails? | Marked correct answer: Is the answer faithful to the retrieved context",
+  "id": 4,
+  "verdict": "supported",
+  "reason": "Faithfulness is defined as the answer being supported by the retrieved context",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A reranker receives 50 candidates from vector search and passes the top 5 to the model. Which statement is true? | Marked correct answer: The reranker can move a chunk from rank 30 to rank 1, changing what the model sees",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Source says a reranker reorders top results before they reach the model",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The best matching chunk is found by cosine similarity. Chunk A scores 0.95 and Chunk B scores 0.40. Which is more similar to the question? | Marked correct answer: Chunk A, because a higher cosine similarity means the vectors point more nearly the same way",
+  "id": 6,
+  "verdict": "partial",
+  "reason": "Source names cosine similarity for finding the most similar chunks, but does not explain vector direction",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A system has perfect faithfulness scores, but users say answers are off-topic. Which evaluation question is most likely failing? | Marked correct answer: Does the answer address the question",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source lists 'does the answer address the question' as an evaluation question",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A query for SKU 88-XT-2 returns chunks that are semantically related but lack the exact SKU. Which component best catches the exact match? | Marked correct answer: BM25 keyword search",
+  "id": 8,
+  "verdict": "supported",
+  "reason": "Source says BM25 keyword search helps with exact terms such as product codes",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A team switches to a new embedding model. What must they redo? | Marked correct answer: Re-embed the stored chunks in the vector database, because query vectors and chunk vectors must come from the same embedding space",
+  "id": 9,
+  "verdict": "unsupported",
+  "reason": "Source does not discuss changing embedding models or re-embedding",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A question needs facts from two chunks that sit two positions apart in a document. Retrieval returns only the single top chunk. What is the most likely failure? | Marked correct answer: Retrieval gave too little context, so the answer cannot be complete even if it is grounded",
+  "id": 10,
+  "verdict": "partial",
+  "reason": "Follows loosely from 'retrieval quality decides answer quality', but the source does not discuss top-k or multi-chunk completeness",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the typical chunk size in RAG indexing? | Back: A few hundred tokens, usually with some overlap between neighbouring chunks.",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Source says chunks are often a few hundred tokens with some overlap",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why do chunks overlap? | Back: So an idea cut at a chunk boundary still appears whole in at least one chunk.",
+  "id": 12,
+  "verdict": "partial",
+  "reason": "Source mentions overlap but gives no reason for it",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What are the three steps of indexing in RAG? | Back: Split documents into chunks, embed each chunk as a vector, store the vectors in a vector database.",
+  "id": 13,
+  "verdict": "supported",
+  "reason": "Source describes chunking, embedding and storing in a vector database",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What happens to a question at query time? | Back: It is embedded, the most similar chunks are found (e.g. by cosine similarity), and the model answers using only those chunks.",
+  "id": 14,
+  "verdict": "supported",
+  "reason": "Matches the source's description of question time",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does cosine similarity measure between two embedding vectors? | Back: How closely the two vectors point in the same direction, so a higher value means more similar meaning.",
+  "id": 15,
+  "verdict": "partial",
+  "reason": "Source names cosine similarity but does not explain that it measures vector direction",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does BM25 provide that vector similarity alone may miss? | Back: Exact keyword matches, such as product codes.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Source says BM25 helps with exact terms such as product codes",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does hybrid search combine? | Back: Vector similarity with BM25 keyword search.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Source says hybrid search combines vector similarity with BM25",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does a reranker do? | Back: It reorders the top retrieved results before they reach the model.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Source says a reranker reorders top results before they reach the model",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Where must access control filtering happen? | Back: Before retrieval, so users never see chunks they are not allowed to read.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source says access control should filter chunks before retrieval",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What are the three RAG evaluation questions? | Back: Did retrieval find the right context, is the answer faithful to that context, does the answer address the question.",
+  "id": 20,
+  "verdict": "supported",
+  "reason": "Matches the three evaluation questions in the source",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What does faithfulness measure? | Back: Whether the answer is supported by the retrieved context.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "Source defines faithfulness as the answer being supported by the context",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What should a RAG answer ideally do with its sources? | Back: Cite the chunks it used and answer using only those chunks.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Source says the model answers using only those chunks, ideally citing them",
+  "note": "retrieval-augmented-generation"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A consistent hash ring has 9 nodes and one more node is added. Roughly what fraction of keys move? | Marked correct answer: About 1/10 of keys",
+  "id": 1,
+  "verdict": "partial",
+  "reason": "Source says consistent hashing reduces data movement but gives no 1/(N+1) fraction.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: With range sharding on an auto-incrementing ID, which shard takes nearly all new writes? | Marked correct answer: The newest range (highest keys)",
+  "id": 2,
+  "verdict": "supported",
+  "reason": "Source says new ranges create hot shards; auto-increment IDs put all new writes in the newest range.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Eight shards use hash sharding. How many shards must a count query on a range of keys touch? | Marked correct answer: All 8 shards",
+  "id": 3,
+  "verdict": "supported",
+  "reason": "Source says hash sharding makes range queries touch every shard.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: The directory lookup service goes down. What happens to requests that need a key-to-shard mapping? | Marked correct answer: Only writes fail, reads continue",
+  "id": 4,
+  "verdict": "unsupported",
+  "reason": "Source says the lookup service must stay available. Reads also need the mapping, so reads would fail too.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Sharding by country where 70% of users live in one country. What happens? | Marked correct answer: The large-country shard holds about 70% of the rows",
+  "id": 5,
+  "verdict": "supported",
+  "reason": "Follows from the source's point that a good key spreads data evenly. The 70% comes from the question itself.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A transaction updates rows on two different shards. What does it need? | Marked correct answer: Coordination across shards",
+  "id": 6,
+  "verdict": "supported",
+  "reason": "Source says cross-shard transactions need extra coordination.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A 500 GB database is 80% reads. What should you try first? | Marked correct answer: Add read replicas and caching",
+  "id": 7,
+  "verdict": "supported",
+  "reason": "Source says to try read replicas and caching before sharding.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Four hash shards. One user generates 40% of all traffic and hashes to one shard. What happens? | Marked correct answer: That shard takes about 55% of all traffic, roughly 40% from the user plus its share of the rest",
+  "id": 8,
+  "verdict": "partial",
+  "reason": "Source does not cover a single hot key under hash sharding or the 55% figure; it says hashing spreads load evenly.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: A system moves from plain hash(key) mod 4 to mod 5. Roughly what share of keys change shards? | Marked correct answer: About 80%",
+  "id": 9,
+  "verdict": "partial",
+  "reason": "Source does not discuss mod N resharding or an 80% figure.",
+  "note": "sharding"
+ },
+ {
+  "kind": "quiz",
+  "text": "Q: Why do systems use virtual nodes on a consistent hash ring? | Marked correct answer: To smooth out uneven load when there are few physical nodes",
+  "id": 10,
+  "verdict": "unsupported",
+  "reason": "Virtual nodes are not mentioned in the source.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: With three range shards covering A-F, G-M and N-Z, why does a surge of new users with names starting with Z hit one shard hardest? | Back: N-Z is the only range for those names, so all new Z-prefixed keys land on that single shard, creating a hot shard.",
+  "id": 11,
+  "verdict": "supported",
+  "reason": "Source uses example ranges and says popular ranges create hot shards.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Hash sharding across 8 shards: how many shards does a range query for user_id 100 to 200 touch? | Back: All 8, because hashing scatters consecutive IDs across every shard.",
+  "id": 12,
+  "verdict": "supported",
+  "reason": "Source says hash sharding makes range queries touch every shard.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Roughly what fraction of keys move when one node joins an N-node consistent hash ring? | Back: About 1/(N+1), far less than the near-total reshuffle that plain hash(key) mod N causes.",
+  "id": 13,
+  "verdict": "partial",
+  "reason": "The 1/(N+1) figure and the comparison to mod N are not in the source.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Going from 4 to 5 shards with hash(key) mod N, roughly what share of keys move? | Back: About 80% (4/5), since most keys get a new remainder.",
+  "id": 14,
+  "verdict": "partial",
+  "reason": "The 80% figure for mod N is not in the source.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: What is the main cost of directory sharding? | Back: Every key-to-shard lookup depends on a lookup service that must stay available, and it adds one lookup hop before each read.",
+  "id": 15,
+  "verdict": "supported",
+  "reason": "Source says directory sharding adds a lookup service that must stay available. The extra hop follows directly from that.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Name the two properties a good shard key needs. | Back: It spreads data and traffic evenly, and it keeps rows queried together on the same shard. user_id is a common choice.",
+  "id": 16,
+  "verdict": "supported",
+  "reason": "Matches the source's shard key description, including user_id.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Name the three costs of sharding from the source. | Back: Cross-shard queries (joins, global counts) become slow, cross-shard transactions need extra coordination, and resharding means moving data while the system is live.",
+  "id": 17,
+  "verdict": "supported",
+  "reason": "Matches the three costs listed in the source.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: In one sentence, what does sharding do? | Back: It splits one large database into shards, each holding a subset of rows on its own server, so writes and storage grow past one machine.",
+  "id": 18,
+  "verdict": "supported",
+  "reason": "Paraphrases the source's definition of sharding.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Before sharding, which three options does the source recommend trying? | Back: Read replicas, caching, and vertical scaling.",
+  "id": 19,
+  "verdict": "supported",
+  "reason": "Source lists read replicas, caching and vertical scaling.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Four shards with hash sharding: a user generates 40% of all traffic. Roughly what share does their shard carry? | Back: About 55%: their 40% plus an even 15% from the remaining 60% spread across 4 shards.",
+  "id": 20,
+  "verdict": "partial",
+  "reason": "Neither the hot-key scenario nor the 55% calculation is in the source.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: With range sharding, what does each shard own? | Back: A contiguous key range such as A-F, G-M or N-Z, which makes range queries easy but risks hot ranges.",
+  "id": 21,
+  "verdict": "supported",
+  "reason": "Matches the source's description of range sharding and its hot-shard risk.",
+  "note": "sharding"
+ },
+ {
+  "kind": "flashcard",
+  "text": "Front: Why are transactions that touch rows on two different shards harder than single-shard transactions? | Back: They need extra coordination across shards, which single-shard transactions do not.",
+  "id": 22,
+  "verdict": "supported",
+  "reason": "Source says cross-shard transactions need extra coordination.",
+  "note": "sharding"
+ }
+]

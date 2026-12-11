@@ -6,8 +6,7 @@ mnemonics and a memory palace. Ask follow-up questions about the material in an 
 I built it for my own system design and AI interview prep: reading a 40-page chapter once doesn't stick, but
 quizzing myself on it, and seeing the same idea as a table, a story and a mnemonic, does.
 
-![Cheat sheet tab](docs/cheat-sheet.png)
-![Quiz tab](docs/quiz.png)
+![Tabs streaming in, then a tour of each tab](docs/demo.gif)
 
 ## How it works
 
@@ -21,9 +20,11 @@ quizzing myself on it, and seeing the same idea as a table, a story and a mnemon
                                                   cache/<same path>.json  (generated once, instant after)
 ```
 
-- **Streaming tabs.** The model writes each tab inside `<TAB:name>` tags. The backend parses a tab the moment its
-  closing tag arrives and pushes it over Server-Sent Events, so the cheat sheet shows up in seconds instead of after
-  the whole response.
+- **Streaming tabs.** The model writes each tab inside `<TAB:name>` tags. The CLI runs with
+  `--output-format stream-json --include-partial-messages`, so text arrives as it is generated; the backend scans it
+  for complete `<TAB:x>...</TAB:x>` blocks and pushes each one over Server-Sent Events. With extended thinking off,
+  the cheat sheet appears in about 6 seconds and all 7 tabs in about a minute (it was 116 seconds, all at once,
+  before these two changes).
 - **Fallback to a local model.** In the default `claude+ollama` mode, if Claude fails before the first tab (not
   installed, logged out, usage limit), the same prompt runs on a local Ollama model. Tested by simulating a missing
   Claude CLI: all 7 tabs came back from `qwen2.5:3b` in about a minute.
@@ -33,8 +34,31 @@ quizzing myself on it, and seeing the same idea as a table, a story and a mnemon
   bulk generation) is processed. One Claude call runs at a time (a global lock); Ollama calls are capped by a semaphore.
 - **Safe with untrusted documents.** Document text goes into the prompt, so the Claude CLI runs with every tool
   disabled (`--tools ""`). A malicious PDF can change the text it gets back, but it can't make the model run commands.
+- **Missing-tab retry.** If the model writes invalid JSON for one tab, that tab is requested again from the same
+  source, so the user still gets all 7.
 - **Output checks.** Each tab has minimum counts (for example at least 8 flashcards, 8 quiz questions and 6
   cheat-sheet bullets). Under-filled tabs are flagged so weak output from a small model gets caught.
+
+## Evaluation: is the content true to the source?
+
+`evals/run_eval.py` generates all tabs for 10 original notes (`evals/notes/`), then a separate, larger judge model
+(Claude Sonnet) checks every quiz answer and flashcard against its note: supported, partial (adds a detail the note
+doesn't contain) or unsupported.
+
+| Run | All 7 tabs | Supported | Partial | Unsupported |
+|---|---|---|---|---|
+| Baseline prompt ([report](evals/results/baseline/REPORT.md)) | 10/10 | 79% | 16% | 5% |
+| Grounding rules added to the prompt ([report](evals/results/REPORT.md)) | 10/10 | **99%** | 1% | **0%** |
+
+What the eval found and what changed:
+1. The first run dropped the visual map tab on 3 of 10 notes (invalid JSON from the model). Fix: tolerant parsing plus
+   a retry for missing tabs.
+2. About 1 in 5 items added facts the note never stated (who invented CAP and when, latency ranges). The prompt asked
+   for "specific numbers", which invited the model to supply its own. Fix: explicit grounding rules (only facts from the
+   source; test concepts when the source has few numbers). Supported items went from 79% to 99%, with 220 items checked.
+
+Each row is a single run; expect a few points of variation between runs. Run it yourself:
+`backend/.venv/bin/python evals/run_eval.py --regen` (about 12 minutes, uses your Claude login).
 
 ## Design decisions
 
@@ -44,7 +68,7 @@ quizzing myself on it, and seeing the same idea as a table, a story and a mnemon
 | Tagged streaming instead of one big JSON | First tab in seconds; one broken tab doesn't break the rest | Custom parser for the tag format |
 | Ollama fallback | Still works when Claude is unavailable | Small local model gives simpler content |
 | JSON files instead of a database | Zero setup, easy to inspect and back up | Not built for many users |
-| Haiku model by default | Fast and cheap enough for 7 tabs per document | Less depth than larger models |
+| Haiku model by default, Sonnet as judge | Fast and cheap for 7 tabs; a larger, different model grades it | Less depth than larger generators |
 
 ## Run it
 
@@ -90,14 +114,15 @@ frontend/src/
   components/          Sidebar, tabs (cheat sheet, flashcards, quiz, ...), search, trash
 scripts/               Bulk generation, missing-tab repair, status, static export
 samples/               An original sample note to try the app
+evals/                 Groundedness eval: notes, generated outputs, judge verdicts, reports
 ```
 
 `pdfs/`, `cache/` and `trash/` are created at runtime and are not committed.
 
 ## Limitations and next steps
 
-- Accuracy is not measured yet. Next: an eval set of documents with a check that every quiz answer and flashcard is
-  supported by the source text.
+- The eval covers quiz answers and flashcards; the story, mnemonics and memory palace are creative by design and not
+  scored. Next: grow the eval set beyond 10 notes and add PDFs with tables.
 - Single user, local only.
 - The Claude CLI must be installed on the machine that runs the backend.
 

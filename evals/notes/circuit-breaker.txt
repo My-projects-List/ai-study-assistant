@@ -1,0 +1,9 @@
+Circuit breaker pattern
+
+When a downstream service is slow or failing, callers that keep waiting on it tie up threads and connections, and the failure spreads. A circuit breaker stops calling a dependency that is clearly unhealthy.
+
+It has three states. Closed: calls pass through and failures are counted. If failures cross a threshold (for example 50% of the last 20 calls), the breaker opens. Open: calls fail immediately without touching the dependency, usually returning a fallback such as cached data or a default. After a cool-down period (for example 30 seconds) the breaker moves to half-open. Half-open: a few trial calls are allowed; if they succeed the breaker closes, otherwise it opens again.
+
+Circuit breakers work best with timeouts (so a slow call counts as a failure), retries with exponential backoff and jitter (so clients do not retry in lockstep), and bulkheads (separate thread pools per dependency so one bad dependency cannot use up every thread).
+
+In Java, Resilience4j provides circuit breakers; it replaced Netflix Hystrix, which is in maintenance mode.

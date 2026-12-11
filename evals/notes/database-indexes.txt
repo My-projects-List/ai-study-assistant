@@ -1,0 +1,13 @@
+Database indexes
+
+An index is a separate data structure that lets the database find rows without scanning the whole table. Without one, a lookup on a million-row table reads every row; with a B-tree index it reads only a few pages.
+
+B-tree indexes keep keys sorted in a balanced tree. They support equality lookups, range queries (BETWEEN, greater than) and ORDER BY. They are the default in PostgreSQL and MySQL.
+
+Hash indexes support only equality lookups, but answer them in roughly constant time.
+
+A composite index covers several columns, such as (country, city). It follows the leftmost prefix rule: it helps queries filtering on country, or on country and city, but not on city alone.
+
+A covering index contains every column a query needs, so the database answers from the index without reading the table at all.
+
+Indexes are not free. Every insert, update and delete must also update each index, so write-heavy tables with many indexes get slower. They also use disk and memory. Use EXPLAIN to check whether a query actually uses an index, and add indexes for the queries you run most.

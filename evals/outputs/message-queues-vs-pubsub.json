@@ -1,0 +1,480 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "A message queue gives each message to exactly one consumer from a group, while publish/subscribe gives every subscriber its own copy.",
+  "bullets": [
+   {
+    "text": "Message queue: each message goes to exactly one consumer from a group.",
+    "emphasis": true
+   },
+   {
+    "text": "Publish/subscribe: each subscriber gets its own copy of every event sent to a topic.",
+    "emphasis": true
+   },
+   {
+    "text": "Queues decouple producers and consumers in time: if consumers are slow or down, messages wait in the queue.",
+    "emphasis": false
+   },
+   {
+    "text": "Pub/sub lets new consumers be added without changing the publisher.",
+    "emphasis": false
+   },
+   {
+    "text": "Kafka combines both ideas with a log: each consumer group reads the whole topic independently (pub/sub), and within a group each partition is read by only one consumer (queue).",
+    "emphasis": true
+   },
+   {
+    "text": "Kafka keeps messages for a retention period, so they remain available for reading.",
+    "emphasis": false
+   },
+   {
+    "text": "Consumers track their position with offsets, so they can replay old messages.",
+    "emphasis": false
+   },
+   {
+    "text": "Most systems give at-least-once delivery, so a message can arrive twice.",
+    "emphasis": false
+   },
+   {
+    "text": "Consumers should be idempotent to handle duplicate messages safely.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "1: consumer from a group receives each message in a queue",
+   "1: copy of each event per subscriber in pub/sub",
+   "1: consumer per partition within a consumer group in Kafka",
+   "2: times a message can arrive under at-least-once delivery"
+  ],
+  "mental_model": "A queue is a single checkout line where each customer is served once. Pub/sub is a radio broadcast where every listener hears the same song. Kafka is a recorded station where each listener group can rewind and listen on its own, while members of one group share the work."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "ALO",
+   "expansion": "At Least Once",
+   "for_concept": "Delivery can duplicate a message, so consumers must be idempotent"
+  },
+  {
+   "type": "acronym",
+   "acronym": "DLQ",
+   "expansion": "Dead Letter Queue",
+   "for_concept": "Parks repeatedly failing messages so they do not block the rest"
+  },
+  {
+   "type": "acronym",
+   "acronym": "QPL",
+   "expansion": "Queue Pub Log",
+   "for_concept": "Kafka combines the queue idea, the pub/sub idea, and a log"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Each group hears all the news; each member gets only a share.",
+   "for_concept": "Kafka: groups read the whole topic independently, but within a group each partition goes to one consumer"
+  }
+ ],
+ "story": {
+  "title": "The Bakery Bell",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Order Line",
+    "narrative": "A bakery receives orders faster than the bakers can fill them, so the owner places every order on a single line. Whichever baker is free takes the next order, and each order is handled by only one baker.\n\nWhen a baker is slow or away, the orders simply wait on the line. The shop never has to stop taking orders just because the bakers are busy.",
+    "concepts_encoded": [
+     "message queue",
+     "exactly one consumer from a group",
+     "decoupled in time"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The News Board",
+    "narrative": "One morning the owner pins a notice to a board: new seasonal loaves are coming. Every shop in the district that signed up for the board gets its own copy of the notice.\n\nWhen a new shop opens, it simply signs up. The owner never has to change how the notices are written or posted.",
+    "concepts_encoded": [
+     "publish/subscribe",
+     "topic",
+     "each subscriber gets its own copy",
+     "new consumers without changing the publisher"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "The Ledger",
+    "narrative": "The owner then starts writing every order into a ledger that is kept for a retention period. Each team reads the whole ledger on its own schedule, and within one team each page is handled by only one person.\n\nEach reader keeps a bookmark called an offset. Anyone can flip back to an earlier page and replay old orders.",
+    "concepts_encoded": [
+     "Kafka log",
+     "retention period",
+     "consumer group",
+     "partition read by one consumer",
+     "offsets",
+     "replay"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Double Bell",
+    "narrative": "One day the delivery bell rings twice for the same order. Most systems in this trade give at-least-once delivery, so duplicates are expected rather than rare.\n\nThe careful baker makes each order safe to handle twice. An order that keeps failing is moved into a dead letter queue so it stops blocking the line.",
+    "concepts_encoded": [
+     "at-least-once delivery",
+     "idempotent consumers",
+     "dead letter queue"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Twist",
+    "narrative": "The owner had always believed the line and the board were two separate machines, one for sharing work and one for broadcasting news. The ledger reveals the truth: it is a single stored log underneath both.\n\nWhether a reader gets a share of the work or a copy of everything depends only on which group the reader belongs to. The line and the board were never opposites. They were the same log read in two different ways.",
+    "concepts_encoded": [
+     "Kafka combines queue and pub/sub",
+     "consumer group decides behavior",
+     "single log underneath both models"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "How many consumers from a group receive each message in a message queue?",
+   "back": "Exactly one consumer from the group.",
+   "tag": "queues"
+  },
+  {
+   "front": "How many copies of an event does each subscriber get in publish/subscribe?",
+   "back": "Its own copy, so every subscriber gets every event.",
+   "tag": "pubsub"
+  },
+  {
+   "front": "What happens to queued messages when consumers are slow or down?",
+   "back": "They wait in the queue.",
+   "tag": "queues"
+  },
+  {
+   "front": "Which two systems does the Content give as examples of queues?",
+   "back": "Amazon SQS and RabbitMQ.",
+   "tag": "examples"
+  },
+  {
+   "front": "What does pub/sub allow when a new consumer is added?",
+   "back": "The consumer can be added without changing the publisher.",
+   "tag": "pubsub"
+  },
+  {
+   "front": "How many consumers in one consumer group read a given Kafka partition?",
+   "back": "Only one consumer.",
+   "tag": "kafka"
+  },
+  {
+   "front": "How do separate Kafka consumer groups read a topic?",
+   "back": "Each group reads the whole topic independently.",
+   "tag": "kafka"
+  },
+  {
+   "front": "How do Kafka consumers track their position?",
+   "back": "With offsets.",
+   "tag": "kafka"
+  },
+  {
+   "front": "What can a Kafka consumer do with offsets that lets it reprocess data?",
+   "back": "Replay old messages.",
+   "tag": "kafka"
+  },
+  {
+   "front": "Which delivery guarantee do most systems give?",
+   "back": "At-least-once delivery, so a message can arrive twice.",
+   "tag": "delivery"
+  },
+  {
+   "front": "What should consumers be so that duplicate messages are handled safely?",
+   "back": "Idempotent.",
+   "tag": "delivery"
+  },
+  {
+   "front": "What does a dead letter queue hold?",
+   "back": "Messages that keep failing, so they do not block the rest.",
+   "tag": "reliability"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A publish/subscribe topic has two subscribers, and one message is published once. How many copies are delivered?",
+   "options": [
+    "One shared copy",
+    "Two copies, one for each subscriber",
+    "Zero until a subscriber consumes it",
+    "It depends on the consumer group"
+   ],
+   "correct": 1,
+   "explanation": "Correct: pub/sub delivers each message to every subscriber, and each subscriber gets its own copy. One shared copy is wrong because each subscriber gets its own. Zero until consumed describes a queue waiting, not pub/sub. The consumer group does not apply to plain pub/sub as described in the Content."
+  },
+  {
+   "question": "Two separate consumer groups read the same Kafka topic. What happens?",
+   "options": [
+    "They split the messages between the groups",
+    "Only the first group receives messages",
+    "Each group reads the whole topic independently",
+    "Messages are deleted after the first read"
+   ],
+   "correct": 2,
+   "explanation": "Correct: each consumer group reads the whole topic independently, which is the pub/sub part of Kafka. Splitting messages between groups is wrong. Only the first group is wrong because groups read independently. Deleting after the first read contradicts the retention period described in the Content."
+  },
+  {
+   "question": "A Kafka topic has one partition, and two consumers in the same group. Which statement is true?",
+   "options": [
+    "Both consumers read the partition in full",
+    "Only one consumer reads that partition",
+    "Each consumer reads alternating offsets",
+    "The partition is copied to both consumers"
+   ],
+   "correct": 1,
+   "explanation": "Correct: within a consumer group, each partition is read by only one consumer. Reading in full by both would break that rule. Alternating offsets and copying are not described in the Content."
+  },
+  {
+   "question": "Most systems give at-least-once delivery. What should consumers be designed to be?",
+   "options": [
+    "Stateless only",
+    "Idempotent",
+    "Single-threaded",
+    "Subscribed to every topic"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the Content says consumers should be idempotent because a message can arrive twice. Stateless, single-threaded, and subscribed to every topic are not mentioned as the answer."
+  },
+  {
+   "question": "A message keeps failing in a queue. What does a dead letter queue prevent?",
+   "options": [
+    "Messages being retained",
+    "Messages being delivered to any consumer",
+    "The failing message from blocking the rest",
+    "Offsets from being tracked"
+   ],
+   "correct": 2,
+   "explanation": "Correct: a dead letter queue holds messages that keep failing so they do not block the rest. Retention, delivery to consumers, and offset tracking are separate features and are not what the dead letter queue prevents."
+  },
+  {
+   "question": "A Kafka consumer must reprocess messages from an earlier point. Which mechanism allows this?",
+   "options": [
+    "Dead letter queue",
+    "Offsets",
+    "Subscriptions",
+    "Partitions alone"
+   ],
+   "correct": 1,
+   "explanation": "Correct: consumers track their position with offsets, so they can replay old messages. A dead letter queue holds failing messages, not replay positions. Subscriptions and partitions alone do not provide the stated replay ability."
+  },
+  {
+   "question": "A new analytics service needs a copy of every order event without changing the order service. Which model fits?",
+   "options": [
+    "Message queue with one consumer",
+    "Publish/subscribe",
+    "Dead letter queue",
+    "Shared offset"
+   ],
+   "correct": 1,
+   "explanation": "Correct: pub/sub gives every subscriber its own copy, and new consumers can be added without changing the publisher. A single-consumer queue would split the events. A dead letter queue is for failing messages, and an offset is a position marker, not a delivery model."
+  },
+  {
+   "question": "A pool of workers must resize uploaded images, and each image must be handled by one worker. Which model fits?",
+   "options": [
+    "Message queue",
+    "Publish/subscribe",
+    "Dead letter queue",
+    "Consumer offset"
+   ],
+   "correct": 0,
+   "explanation": "Correct: a queue delivers each message to exactly one consumer from a group, which matches work distribution such as resizing uploaded images. Pub/sub would send every subscriber a copy, duplicating the work."
+  },
+  {
+   "question": "Which description fits Kafka according to the Content?",
+   "options": [
+    "A queue only",
+    "A pub/sub system only",
+    "A log that combines queue and pub/sub ideas",
+    "A dead letter queue"
+   ],
+   "correct": 2,
+   "explanation": "Correct: Kafka combines both ideas with a log. It is not only a queue or only pub/sub, and a dead letter queue is a separate mechanism for failing messages."
+  },
+  {
+   "question": "Two consumers, A and B, are in the same queue group. A message M is sent. Which statement is correct?",
+   "options": [
+    "Only one of A or B receives M",
+    "Both A and B each receive M",
+    "M is copied to a subscriber list",
+    "M is delivered only after the retention period ends"
+   ],
+   "correct": 0,
+   "explanation": "Correct: a queue delivers each message to exactly one consumer from a group. Both receiving M describes pub/sub. Subscriber lists and retention-period delivery are not how queues work as stated in the Content."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Message queue vs Publish/subscribe",
+   "headers": [
+    "Aspect",
+    "Message queue",
+    "Publish/subscribe"
+   ],
+   "rows": [
+    {
+     "aspect": "Recipients per message",
+     "values": [
+      "One consumer from a group",
+      "Every subscriber, each gets its own copy"
+     ],
+     "winner": -1,
+     "winner_note": "Different by design; neither is better in general."
+    },
+    {
+     "aspect": "Work distribution",
+     "values": [
+      "Fits well, e.g. resizing uploaded images",
+      "Not the stated use case"
+     ],
+     "winner": 0,
+     "winner_note": "Each job is handled by one consumer, avoiding duplicate work."
+    },
+    {
+     "aspect": "Broadcast to many services",
+     "values": [
+      "Not the stated use case",
+      "Each service gets its own copy"
+     ],
+     "winner": 1,
+     "winner_note": "Every subscriber receives every event."
+    },
+    {
+     "aspect": "Adding new consumers",
+     "values": [
+      "Not described in the Content",
+      "New consumers join without changing the publisher"
+     ],
+     "winner": 1,
+     "winner_note": "The publisher stays untouched when consumers are added."
+    },
+    {
+     "aspect": "Slow or down consumers",
+     "values": [
+      "Messages wait in the queue",
+      "Not described in the Content"
+     ],
+     "winner": 0,
+     "winner_note": "Queues decouple producers and consumers in time."
+    },
+    {
+     "aspect": "Examples",
+     "values": [
+      "Amazon SQS, RabbitMQ",
+      "Amazon SNS, Google Pub/Sub"
+     ],
+     "winner": -1,
+     "winner_note": "Both models have examples given in the Content."
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "Uploaded images must be resized, with each job done by one worker",
+    "recommendation": "Use a message queue",
+    "reason": "It delivers each message to exactly one consumer from a group",
+    "color": "blue"
+   },
+   {
+    "scenario": "A new service needs every order event, with no change to the publisher",
+    "recommendation": "Use publish/subscribe",
+    "reason": "Each subscriber gets its own copy, and new consumers can join without publisher changes",
+    "color": "green"
+   },
+   {
+    "scenario": "A message keeps failing and could block the rest",
+    "recommendation": "Route it to a dead letter queue",
+    "reason": "It holds repeatedly failing messages so they do not block the rest",
+    "color": "amber"
+   },
+   {
+    "scenario": "Most systems give at-least-once delivery, so duplicates can occur",
+    "recommendation": "Make consumers idempotent",
+    "reason": "A message can arrive twice, so handling must be safe to repeat",
+    "color": "purple"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Message queue",
+    "description": "Delivers each message to exactly one consumer from a group.",
+    "color": "blue"
+   },
+   {
+    "concept": "Publish/subscribe",
+    "description": "Delivers each event on a topic to every subscriber, each getting its own copy.",
+    "color": "green"
+   },
+   {
+    "concept": "Consumer group",
+    "description": "Within a group, each Kafka partition is read by only one consumer.",
+    "color": "purple"
+   },
+   {
+    "concept": "Offset",
+    "description": "A consumer's tracked position, which allows it to replay old messages.",
+    "color": "blue"
+   },
+   {
+    "concept": "Idempotent consumer",
+    "description": "A consumer that handles a repeated message safely, since delivery can duplicate messages.",
+    "color": "amber"
+   },
+   {
+    "concept": "Dead letter queue",
+    "description": "Holds messages that keep failing so they do not block the rest.",
+    "color": "green"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A flooded bakery at dawn, where the ovens hum through the rain and the floor is slick with warm water",
+  "rooms": [
+   {
+    "name": "The Conveyor Hall",
+    "concepts": [
+     "message queue",
+     "exactly one consumer"
+    ],
+    "anchor": "The smell of warm bread as one loaf rolls along the belt and disappears into a single pair of hands",
+    "absurd_element": "The conveyor belt hums the orders out loud in one squeaky voice"
+   },
+   {
+    "name": "The Bulletin Wall",
+    "concepts": [
+     "publish/subscribe",
+     "each subscriber gets its own copy"
+    ],
+    "anchor": "Cold metal of pinned notices, each shop taking a freshly printed copy off the wall",
+    "absurd_element": "Every copied notice grows a tiny mustache before it is handed out"
+   },
+   {
+    "name": "The Ledger Vault",
+    "concepts": [
+     "Kafka log",
+     "offset bookmark",
+     "retention period"
+    ],
+    "anchor": "Dry paper rustling under dim lamps, with ribbon bookmarks sticking out of the pages",
+    "absurd_element": "The bookmarks are rubber ducks that squeak whenever someone flips back to replay an old order"
+   },
+   {
+    "name": "The Double Bell",
+    "concepts": [
+     "at-least-once delivery",
+     "idempotent consumer",
+     "dead letter queue"
+    ],
+    "anchor": "A brass bell ringing twice, its echo tasting faintly of metal in the air",
+    "absurd_element": "A crate labeled dead letters sits by the door and shouts for the mail carrier until someone takes it away"
+   }
+  ]
+ }
+}

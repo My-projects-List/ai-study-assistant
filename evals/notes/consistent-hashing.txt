@@ -1,0 +1,11 @@
+Consistent hashing
+
+With plain modulo hashing (key hash mod N servers), adding or removing one server changes N, so almost every key moves to a different server. For a cache that means a wave of misses.
+
+Consistent hashing places both servers and keys on a ring of hash values. A key belongs to the first server found clockwise from the key's position. When a server is added, only the keys between it and its counter-clockwise neighbor move; on average that is 1/N of the keys.
+
+A plain ring spreads load unevenly, because servers land at random points. Virtual nodes fix this: each physical server is placed on the ring many times (for example 100 to 200 points), which evens out the load and lets a bigger machine take more virtual nodes.
+
+For replication, a key is stored on the next R distinct servers clockwise. Amazon Dynamo and Apache Cassandra use this approach.
+
+Rendezvous (highest random weight) hashing is an alternative: for each key, score every server with hash(key, server) and pick the highest. It needs no ring, but each lookup costs O(N).

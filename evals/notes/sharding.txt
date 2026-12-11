@@ -1,0 +1,9 @@
+Database sharding
+
+Sharding splits one large database into smaller pieces called shards, each holding a subset of the rows on its own server. It lets writes and storage grow beyond what one machine can handle.
+
+The shard key decides where each row goes, and choosing it is the most important decision. A good key spreads data and traffic evenly and keeps rows that are queried together on the same shard. user_id is a common choice.
+
+Range sharding assigns key ranges to shards (A to F, G to M and so on). Range queries are easy, but new or popular ranges create hot shards. Hash sharding hashes the key first, which spreads load evenly but makes range queries touch every shard. Directory sharding keeps a lookup table from key to shard, which is flexible but adds a lookup service that must stay available.
+
+Costs of sharding: queries across shards (joins, global counts) become slow and complex; transactions across shards need extra coordination; and resharding when a shard fills up means moving data while the system is live. Consistent hashing reduces how much data moves. Try read replicas, caching and vertical scaling before sharding.

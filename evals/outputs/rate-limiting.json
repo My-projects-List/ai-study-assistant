@@ -1,0 +1,474 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "A rate limiter caps requests per client per time window and answers excess with HTTP 429, and the algorithm you pick trades accuracy against memory and burst handling.",
+  "bullets": [
+   {
+    "text": "A rate limiter caps how many requests a client can make in a time window, protecting a service from overload and abuse.",
+    "emphasis": true
+   },
+   {
+    "text": "When the limit is hit, the server answers with HTTP 429 Too Many Requests, usually with a Retry-After header.",
+    "emphasis": true
+   },
+   {
+    "text": "Fixed window is simple, but a client can send twice the limit around a window boundary.",
+    "emphasis": true
+   },
+   {
+    "text": "Sliding window log is exact but uses memory proportional to the request rate.",
+    "emphasis": false
+   },
+   {
+    "text": "Sliding window counter blends the current and previous window counts by how far into the current window we are, and is close to exact with constant memory.",
+    "emphasis": false
+   },
+   {
+    "text": "Token bucket refills tokens at a steady rate up to a maximum bucket size, and each request spends one token.",
+    "emphasis": false
+   },
+   {
+    "text": "Token bucket allows short bursts up to the bucket size while still enforcing the average rate, and most API gateways use it.",
+    "emphasis": false
+   },
+   {
+    "text": "Leaky bucket queues requests and processes them at a constant rate, smoothing bursts instead of allowing them.",
+    "emphasis": false
+   },
+   {
+    "text": "In a cluster, counters live in a shared store such as Redis and must be updated atomically, for example with a Lua script, so two servers cannot both admit the last request.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "429: the HTTP status returned when a client hits the limit",
+   "2x: the most a fixed window can admit around a boundary (twice the limit)",
+   "1: the number of tokens each request spends in a token bucket",
+   "N seconds: the span a sliding window log counts requests over",
+   "2 counts: the current and previous window counts a sliding window counter blends"
+  ],
+  "mental_model": "Think of a bouncer at a club door. A fixed window is a bouncer with a clicker who resets at the top of every hour, so a crowd can slip through at the seam. A sliding window log is a bouncer with a notebook of every arrival time, perfectly accurate but the notebook keeps growing. A token bucket is a jar of tokens that refills steadily, so you can spend a handful at once but only as fast as the jar refills."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "BURST",
+   "expansion": "Bucket size caps bursts, Used by most API gateways, Refills at a steady rate, Spends one token per request, Tokens enforce the average rate",
+   "for_concept": "Token bucket: bursts allowed up to bucket size while the average rate is enforced"
+  },
+  {
+   "type": "acronym",
+   "acronym": "SAL",
+   "expansion": "Shared store, Atomic update, Lua script",
+   "for_concept": "Cluster-safe counting so two servers cannot both admit the last request"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Fixed window hides a double dip at the seam",
+   "for_concept": "Fixed window can admit twice the limit when a client spends quota on both sides of a boundary"
+  }
+ ],
+ "story": {
+  "title": "The Gatekeeper of Harbor Fair",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Gate and the Red Stamp",
+    "narrative": "Harbor Fair has one narrow gate and a single gatekeeper whose job is to stop the crowd from overwhelming the rides. Every visitor who passes through is counted, and the gatekeeper has a firm rule: each visitor may only enter a set number of times in a given span of time.\n\nWhen someone pushes past that limit, the gatekeeper does not shout. They stamp the visitor's wristband with a red mark that means 429 Too Many Requests, and they hand over a small slip with a Retry-After time, telling the visitor when to come back.",
+    "concepts_encoded": [
+     "rate limit",
+     "HTTP 429",
+     "Retry-After header"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The Calendar Clicker",
+    "narrative": "The first gatekeeper used a clicker that reset at the top of every calendar minute. It was simple to run and easy to explain, and for a while the crowd behaved.\n\nThen a clever visitor noticed the seam. They rushed in at 12:00:59 and used up the whole allowance, then rushed in again at 12:01:00, when the clicker had just reset. Within two seconds they had passed twice the limit, because a fixed window cannot see across its own boundary.",
+    "concepts_encoded": [
+     "fixed window",
+     "twice the limit at a boundary"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "The Notebook of Arrivals",
+    "narrative": "The gatekeeper then bought a notebook and wrote down the exact time of every single arrival. To decide whether a visitor could enter, they counted only the entries from the last N seconds. No seam, no double dip, a perfectly exact answer.\n\nThe notebook worked beautifully until the crowd grew. Every new visitor added a line, and the pages piled up in proportion to how many people arrived each second. The gatekeeper was exact, but the notebook was getting heavy.",
+    "concepts_encoded": [
+     "sliding window log",
+     "exact counting",
+     "memory proportional to request rate"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Blend, the Jar, and the Shared Ledger",
+    "narrative": "A quieter gatekeeper kept only two numbers: the count for this window and the count for the last one. By weighing the previous count by how far into the current window they were, they estimated the crowd almost exactly, and the memory never grew.\n\nOther gatekeepers used a jar of tokens that refilled at a steady rate, so a family could spend a handful at once but never exceed the average pace, and a funnel that queued people and let them through at a constant rate. When several gates shared one ledger, the gatekeepers updated it atomically, so two gates could never both admit the last visitor.",
+    "concepts_encoded": [
+     "sliding window counter",
+     "token bucket",
+     "leaky bucket",
+     "atomic shared counter"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Notebook Was the Problem",
+    "narrative": "The gatekeeper who was most proud of perfect accuracy was also the one the fair kept struggling with. Their exact notebook was what was slowing the whole gate down as the crowd grew, while the gatekeeper with two numbers was almost as accurate and never got heavier.\n\nThe real lesson of Harbor Fair was not that exactness is wasteful, but that a guard close enough to the truth, with constant memory, is the one that can keep working at any crowd size.",
+    "concepts_encoded": [
+     "sliding window counter beats log at scale",
+     "constant memory matters more than perfect accuracy"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "What HTTP status code does a rate limiter return when the limit is hit?",
+   "back": "429 Too Many Requests",
+   "tag": "status code"
+  },
+  {
+   "front": "What header usually accompanies a 429 response?",
+   "back": "Retry-After",
+   "tag": "response headers"
+  },
+  {
+   "front": "With a fixed window limit, how much can a client send around a window boundary?",
+   "back": "Twice the limit",
+   "tag": "fixed window"
+  },
+  {
+   "front": "What does a sliding window log store for each request?",
+   "back": "A timestamp, and it counts the timestamps in the last N seconds",
+   "tag": "sliding window log"
+  },
+  {
+   "front": "How does the memory of a sliding window log scale?",
+   "back": "Proportional to the request rate",
+   "tag": "sliding window log"
+  },
+  {
+   "front": "How much memory does a sliding window counter use?",
+   "back": "Constant memory",
+   "tag": "sliding window counter"
+  },
+  {
+   "front": "How does a sliding window counter estimate the count?",
+   "back": "It blends the current and previous window counts by how far into the current window we are",
+   "tag": "sliding window counter"
+  },
+  {
+   "front": "How many tokens does each request spend in a token bucket?",
+   "back": "One token",
+   "tag": "token bucket"
+  },
+  {
+   "front": "What caps the burst size in a token bucket?",
+   "back": "The maximum bucket size, since tokens refill at a steady rate up to that maximum",
+   "tag": "token bucket"
+  },
+  {
+   "front": "What does a token bucket enforce over time?",
+   "back": "The average rate",
+   "tag": "token bucket"
+  },
+  {
+   "front": "What does a leaky bucket do with a burst of requests?",
+   "back": "It queues them and processes them at a constant rate, smoothing the burst instead of allowing it",
+   "tag": "leaky bucket"
+  },
+  {
+   "front": "In a cluster, where do counters live and how must they be updated?",
+   "back": "In a shared store such as Redis, updated atomically (for example with a Lua script) so two servers cannot both admit the last request",
+   "tag": "cluster"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A fixed window limit is 60 requests per minute. A client sends 60 requests at 12:00:59 and 60 more at 12:01:00. How many of these 120 requests are admitted?",
+   "options": [
+    "60",
+    "61",
+    "120",
+    "90"
+   ],
+   "correct": 2,
+   "explanation": "The two batches fall in different calendar windows, so each window's limit applies separately and all 120 pass. This is the twice-the-limit boundary problem. 60 would only be right if both batches were in one window, and 61 and 90 match no rule in the Content."
+  },
+  {
+   "question": "A client exceeds its rate limit. Which response does the server send?",
+   "options": [
+    "200 OK with a warning in the body",
+    "401 Unauthorized",
+    "429 Too Many Requests",
+    "503 Service Unavailable"
+   ],
+   "correct": 2,
+   "explanation": "The Content says a server answers a limit breach with HTTP 429 Too Many Requests. The other options are different status codes that the Content does not associate with rate limiting."
+  },
+  {
+   "question": "A token bucket has a maximum size of 10 and refills at a steady rate. After a long idle period the bucket is full, and then 25 requests arrive at once. How many are admitted immediately?",
+   "options": [
+    "25",
+    "10",
+    "1",
+    "0"
+   ],
+   "correct": 1,
+   "explanation": "A full bucket holds 10 tokens and each request spends one token, so 10 requests are admitted from the burst. The other 15 must wait for tokens to refill. Admitting all 25 would ignore the maximum bucket size."
+  },
+  {
+   "question": "Which algorithm's memory grows with the request rate?",
+   "options": [
+    "Sliding window counter",
+    "Sliding window log",
+    "Both equally",
+    "Neither"
+   ],
+   "correct": 1,
+   "explanation": "The sliding window log stores a timestamp per request, so its memory is proportional to the request rate. The sliding window counter keeps only two window counts and uses constant memory, so it is not the one that grows."
+  },
+  {
+   "question": "A sliding window log uses a window of N = 60 seconds. Requests arrive at t = 0, t = 30 and t = 70 seconds. At t = 75 seconds, how many requests does it count?",
+   "options": [
+    "3",
+    "2",
+    "1",
+    "0"
+   ],
+   "correct": 1,
+   "explanation": "The log counts only requests in the last 60 seconds, which is the span from t = 15 to t = 75. That includes t = 30 and t = 70, so the count is 2. The request at t = 0 falls outside the window and is not counted."
+  },
+  {
+   "question": "Which algorithm allows short bursts up to its bucket size while still enforcing the average rate?",
+   "options": [
+    "Leaky bucket",
+    "Token bucket",
+    "Fixed window",
+    "Sliding window log"
+   ],
+   "correct": 1,
+   "explanation": "The Content describes the token bucket as allowing short bursts up to the bucket size while enforcing the average rate. The leaky bucket smooths bursts instead of allowing them, and the other two are counting methods that the Content does not describe as burst-tolerant."
+  },
+  {
+   "question": "A burst of 5 requests arrives. One limiter is a token bucket of size 5 that is full. Another is a leaky bucket that processes at a constant rate. Which statement is correct?",
+   "options": [
+    "The token bucket admits all 5 immediately, while the leaky bucket queues them and processes them at a constant rate",
+    "The leaky bucket admits all 5 immediately, while the token bucket queues them",
+    "Both queue all 5 and process them at the same constant rate",
+    "Both reject 4 of the 5 with HTTP 429"
+   ],
+   "correct": 0,
+   "explanation": "A full token bucket of size 5 covers a burst of 5, since bursts are allowed up to bucket size. The leaky bucket queues requests and smooths them, so it does not admit the burst instantly. The other options reverse the two behaviors or invent rejections the Content does not describe."
+  },
+  {
+   "question": "Two servers in a cluster share one remaining request in a counter kept in Redis. What stops both from admitting that last request?",
+   "options": [
+    "Each server checks its own local memory",
+    "Updating the counter atomically, for example with a Lua script",
+    "Lowering the bucket size",
+    "Switching to a fixed window"
+   ],
+   "correct": 1,
+   "explanation": "The Content says counters in a shared store must be updated atomically, for example with a Lua script, so two servers cannot both admit the last request. Local memory is not shared, so each server could see the quota as unused. Bucket size and window type do not address concurrent admission."
+  },
+  {
+   "question": "A client receives an HTTP 429 response. Which header usually tells it when to retry?",
+   "options": [
+    "Retry-After",
+    "Content-Length",
+    "Cache-Control",
+    "Set-Cookie"
+   ],
+   "correct": 0,
+   "explanation": "The Content says a 429 usually comes with a Retry-After header. The other headers are real HTTP headers but unrelated to telling a client when to retry after a rate-limit breach."
+  },
+  {
+   "question": "Which statement correctly compares the sliding window counter with the sliding window log?",
+   "options": [
+    "The counter is exact but its memory grows with the request rate",
+    "The counter is close to exact with constant memory, while the log is exact but its memory is proportional to the request rate",
+    "Both are exact and both use constant memory",
+    "The log uses constant memory, while the counter stores a timestamp per request"
+   ],
+   "correct": 1,
+   "explanation": "The Content says the sliding window counter is close to exact with constant memory, and the sliding window log is exact but uses memory proportional to the request rate. The other options swap or misstate these properties."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Sliding window log vs Sliding window counter",
+   "headers": [
+    "Aspect",
+    "Sliding window log",
+    "Sliding window counter"
+   ],
+   "rows": [
+    {
+     "aspect": "Accuracy",
+     "values": [
+      "Exact",
+      "Close to exact"
+     ],
+     "winner": 0,
+     "winner_note": "The log counts every timestamp, so it has no approximation error."
+    },
+    {
+     "aspect": "Memory",
+     "values": [
+      "Proportional to request rate",
+      "Constant"
+     ],
+     "winner": 1,
+     "winner_note": "The counter keeps only window counts, so memory does not grow with traffic."
+    },
+    {
+     "aspect": "Stored data",
+     "values": [
+      "A timestamp per request",
+      "Current and previous window counts"
+     ],
+     "winner": 1,
+     "winner_note": "The counter has far fewer values to store and update."
+    },
+    {
+     "aspect": "Counting method",
+     "values": [
+      "Counts timestamps in the last N seconds",
+      "Blends current and previous window counts"
+     ],
+     "winner": -1,
+     "winner_note": "Both are sliding approaches, and the method alone does not make one better."
+    },
+    {
+     "aspect": "Best when",
+     "values": [
+      "Exactness matters more than memory",
+      "Memory matters more than exact counts"
+     ],
+     "winner": -1,
+     "winner_note": "The right choice depends on which priority the service has."
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "Need exact counts and memory is affordable",
+    "recommendation": "Use a sliding window log",
+    "reason": "It stores a timestamp per request and counts exactly over the last N seconds",
+    "color": "blue"
+   },
+   {
+    "scenario": "Need near-exact counts with constant memory",
+    "recommendation": "Use a sliding window counter",
+    "reason": "It blends two window counts and its memory stays constant",
+    "color": "green"
+   },
+   {
+    "scenario": "Want short bursts allowed while the average rate is enforced",
+    "recommendation": "Use a token bucket",
+    "reason": "Bucket size caps bursts and steady refill enforces the average rate",
+    "color": "amber"
+   },
+   {
+    "scenario": "Want bursts smoothed into a constant processing rate",
+    "recommendation": "Use a leaky bucket",
+    "reason": "It queues requests and processes them at a constant rate",
+    "color": "purple"
+   },
+   {
+    "scenario": "Simplicity matters and boundary double counting is acceptable",
+    "recommendation": "Use a fixed window",
+    "reason": "It is simple, but a client can send twice the limit around a boundary",
+    "color": "amber"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "HTTP 429",
+    "description": "The status a server returns when a client exceeds its limit, usually with a Retry-After header.",
+    "color": "blue"
+   },
+   {
+    "concept": "Retry-After",
+    "description": "A header that usually accompanies a 429 to tell the client when to retry.",
+    "color": "amber"
+   },
+   {
+    "concept": "Token bucket",
+    "description": "Refills tokens at a steady rate up to a maximum size, and each request spends one token.",
+    "color": "green"
+   },
+   {
+    "concept": "Leaky bucket",
+    "description": "Queues requests and processes them at a constant rate, smoothing bursts instead of allowing them.",
+    "color": "purple"
+   },
+   {
+    "concept": "Window boundary",
+    "description": "A fixed window can admit twice the limit when a client spends quota on both sides of a boundary.",
+    "color": "blue"
+   },
+   {
+    "concept": "Atomic shared counter",
+    "description": "In a cluster, counters in a shared store are updated atomically so two servers cannot both admit the last request.",
+    "color": "green"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A cramped airport security checkpoint at 6am, with a giant fizzing scale in the middle of the floor",
+  "rooms": [
+   {
+    "name": "Departure Gate Desk",
+    "concepts": [
+     "HTTP 429",
+     "Retry-After"
+    ],
+    "anchor": "A clerk's red stamp thuds onto paper, and the air smells of warm toner",
+    "absurd_element": "The stamped slip floats up and politely tells you to come back after your coffee cools"
+   },
+   {
+    "name": "Baggage Carousel",
+    "concepts": [
+     "Token bucket",
+     "One token per request"
+    ],
+    "anchor": "Tokens rattle down a steel chute at a steady tick, each one clinking against the last",
+    "absurd_element": "A coffee-mug-shaped bucket spills tokens only when someone taps its handle"
+   },
+   {
+    "name": "Runway Drain",
+    "concepts": [
+     "Leaky bucket",
+     "Constant rate"
+    ],
+    "anchor": "Water trickles through a brass grate with an even hum, and the floor is cool and damp under your shoes",
+    "absurd_element": "Passengers queue into a bathtub that drains through one tiny faucet"
+   },
+   {
+    "name": "Security Clock Tower",
+    "concepts": [
+     "Fixed window",
+     "Twice the limit at the seam"
+    ],
+    "anchor": "A clock chimes the hour, and its bell echo rings twice in the hallway",
+    "absurd_element": "Two identical guards each wave the same passenger through at midnight"
+   },
+   {
+    "name": "Notebook Vault",
+    "concepts": [
+     "Sliding window log",
+     "Sliding window counter"
+    ],
+    "anchor": "Pages of ink timestamps rustle and smell of old paper, and the stack grows taller every minute",
+    "absurd_element": "A guard writes every passenger's arrival time on his own forearm until the sleeve is full"
+   }
+  ]
+ }
+}

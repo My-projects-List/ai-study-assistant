@@ -1,0 +1,11 @@
+Load balancing
+
+A load balancer spreads incoming requests across several servers so that no single server is overloaded and a failed server can be taken out of rotation.
+
+Layer 4 load balancers route by IP address and port without reading the request. They are very fast. Layer 7 load balancers read HTTP and can route by path, header or cookie, for example sending /api to one service and /images to another. AWS offers both: Network Load Balancer (layer 4) and Application Load Balancer (layer 7).
+
+Common algorithms: round robin sends requests to servers in turn; weighted round robin gives bigger servers more requests; least connections picks the server with the fewest active connections, which suits long requests; IP hash maps a client to the same server, giving sticky sessions.
+
+Health checks call an endpoint on each server every few seconds and remove servers that fail, then add them back when they recover.
+
+The load balancer itself must not be a single point of failure, so it is run as a redundant pair or as a managed service across availability zones.

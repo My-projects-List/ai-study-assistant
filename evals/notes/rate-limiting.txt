@@ -1,0 +1,15 @@
+Rate limiting
+
+A rate limiter caps how many requests a client can make in a time window, protecting a service from overload and abuse. When the limit is hit, the server answers with HTTP 429 Too Many Requests and usually a Retry-After header.
+
+Fixed window counts requests per calendar window (for example per minute). It is simple, but a client can send twice the limit around a window boundary.
+
+Sliding window log stores a timestamp per request and counts those in the last N seconds. It is exact but uses memory proportional to the request rate.
+
+Sliding window counter blends the current and previous window counts by how far we are into the current window. It is close to exact with constant memory.
+
+Token bucket refills tokens at a steady rate up to a maximum bucket size; each request spends one token. It allows short bursts up to the bucket size while enforcing the average rate. Most API gateways use it.
+
+Leaky bucket queues requests and processes them at a constant rate, smoothing bursts instead of allowing them.
+
+In a cluster, counters live in a shared store such as Redis, updated atomically (for example with a Lua script) so two servers cannot both admit the last request.

@@ -1,0 +1,11 @@
+Idempotency in APIs
+
+An operation is idempotent if doing it twice has the same effect as doing it once. GET, PUT and DELETE are idempotent by design in HTTP; POST usually is not.
+
+Retries make idempotency important. If a client sends a payment request and the connection drops, it cannot tell whether the server charged the card. Retrying a non-idempotent request may charge twice.
+
+The common fix is an idempotency key: the client generates a unique ID (such as a UUID) per logical operation and sends it in a header. The server stores the key with the result. If the same key arrives again, the server returns the stored result instead of repeating the work. Stripe's API works this way and keeps keys for 24 hours.
+
+The key and the side effect must be recorded atomically, for example in the same database transaction, or with a unique constraint on the key column so a duplicate insert fails.
+
+Message consumers need the same idea because queues deliver at least once: record processed message IDs, or make the update naturally idempotent, such as setting a status rather than incrementing a counter.

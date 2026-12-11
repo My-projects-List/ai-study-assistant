@@ -1,0 +1,461 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "A circuit breaker stops calling a clearly unhealthy dependency so failures don't spread and exhaust your threads and connections.",
+  "bullets": [
+   {
+    "text": "Three states: Closed (calls pass, failures counted), Open (calls fail fast), Half-open (trial calls decide the next state).",
+    "emphasis": true
+   },
+   {
+    "text": "Closed to Open happens when failures cross a threshold, for example 50% of the last 20 calls.",
+    "emphasis": true
+   },
+   {
+    "text": "Half-open allows a few trial calls: success closes the breaker, failure opens it again.",
+    "emphasis": true
+   },
+   {
+    "text": "Open state returns immediately without touching the dependency, usually with a fallback such as cached data or a default."
+   },
+   {
+    "text": "The breaker moves from Open to Half-open after a cool-down period, for example 30 seconds."
+   },
+   {
+    "text": "Without a breaker, callers waiting on a slow service tie up threads and connections, and the failure spreads."
+   },
+   {
+    "text": "Timeouts matter because a slow call must count as a failure, or the breaker never sees the problem."
+   },
+   {
+    "text": "Retries should use exponential backoff with jitter so clients do not retry in lockstep."
+   },
+   {
+    "text": "Bulkheads (separate thread pools per dependency) keep one bad dependency from consuming every thread."
+   },
+   {
+    "text": "In Java, Resilience4j provides circuit breakers and replaced Netflix Hystrix, which is in maintenance mode."
+   }
+  ],
+  "numbers_to_remember": [
+   "50%: failure rate threshold over the last 20 calls that opens the breaker (example)",
+   "20: size of the sliding window of recent calls (example)",
+   "30 seconds: cool-down before Open moves to Half-open (example)"
+  ],
+  "mental_model": "An electrical circuit breaker trips when current overloads, cutting power so the wiring doesn't burn; it stays off for a while, then a test flip checks whether the fault is gone."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "TRIP",
+   "expansion": "Track Recent Immediate Pauses",
+   "for_concept": "Closed counts failures, crossing the threshold opens the breaker, Open fails fast, then a cool-down leads to a trial"
+  },
+  {
+   "type": "acronym",
+   "acronym": "TBB",
+   "expansion": "Timeouts Backoff Bulkheads",
+   "for_concept": "The three companions of a circuit breaker: slow calls count as failures, retries spread out, and thread pools are isolated per dependency"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Closed counts, Open refuses, Half-open tests",
+   "for_concept": "The three states and what each one does with incoming calls"
+  }
+ ],
+ "story": {
+  "title": "The Breaker on Bridge Seven",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Busy Crossing",
+    "narrative": "Every request in the city travels across Bridge Seven to reach the data depot. Each caller waits on the bridge, holding a worker thread and a connection, until the far side answers. Most days this works, and the bridge is a quiet, dependable link between the front desk and the archive.\n\nOne morning the far side slows down. Requests begin to pile up on the bridge. Each waiting caller keeps its thread and its connection, and the workers that could have served other customers stand idle behind the queue.",
+    "concepts_encoded": [
+     "downstream slowness ties up threads and connections",
+     "failure spreads to callers"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The Counter at the Gate",
+    "narrative": "A toll-keeper stands at the gate and counts every crossing that goes wrong. Slow crossings count as failures too, because a crossing that takes forever is as useless as one that never arrives. The keeper watches a sliding window of the last 20 crossings and writes down the share that failed.\n\nWhen the failed share reaches half, which is 50% in the rulebook, the keeper slams the gate shut. The bridge is now Open.",
+    "concepts_encoded": [
+     "Closed state counts failures",
+     "threshold of 50% over 20 calls opens the breaker",
+     "timeouts make slow calls count as failures"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "The Gate That Refuses",
+    "narrative": "With the gate shut, no traveler is sent onto the bridge. Each arrival is turned away at once with a fallback: yesterday's cached map, or a default sign that says the archive is resting. Nobody waits in line, and no thread is held hostage.\n\nThe keeper sets a timer for 30 seconds. When it rings, the gate is not thrown open. It moves to a cautious half-open posture.",
+    "concepts_encoded": [
+     "Open state fails immediately",
+     "fallback such as cached data or a default",
+     "cool-down of 30 seconds moves to Half-open"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "The Test Crossings",
+    "narrative": "In half-open, the keeper lets only a few trial travelers onto the bridge. If they arrive safely, the gate swings fully open again and the Closed counting resumes. If any of them fails, the gate slams back shut and the cool-down starts over.\n\nMeanwhile, the crews who route the traffic have learned to wait a random, growing amount of time before retrying, so the whole city does not rush the bridge at the same instant.",
+    "concepts_encoded": [
+     "Half-open trial calls decide the next state",
+     "exponential backoff with jitter prevents lockstep retries"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Twist",
+    "narrative": "The breaker was never the thing that kept the city running. The real rescue was the separate lanes. Every dependency got its own set of workers, a bulkhead, so when Bridge Seven jammed, only the workers assigned to it were stuck. The workers for the other bridges kept serving the city the whole time.\n\nThe city had been trusting the breaker to save the day, but it was the bulkheads that made sure one jam could never take every worker hostage. The breaker only stops the bleeding, and the bulkheads keep the rest of the body alive.",
+    "concepts_encoded": [
+     "bulkheads isolate thread pools per dependency",
+     "a breaker alone does not contain failure without isolation"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "How many states does a circuit breaker have?",
+   "back": "Three: Closed, Open, and Half-open.",
+   "tag": "states"
+  },
+  {
+   "front": "In the Closed state, what does the breaker do with calls?",
+   "back": "Calls pass through to the dependency and failures are counted.",
+   "tag": "states"
+  },
+  {
+   "front": "Example threshold that opens the breaker from Closed?",
+   "back": "Failures crossing 50% of the last 20 calls.",
+   "tag": "thresholds"
+  },
+  {
+   "front": "What happens to calls while the breaker is Open?",
+   "back": "They fail immediately without touching the dependency, usually returning a fallback such as cached data or a default.",
+   "tag": "states"
+  },
+  {
+   "front": "After how long does Open move to Half-open in the example?",
+   "back": "After a cool-down period of 30 seconds.",
+   "tag": "thresholds"
+  },
+  {
+   "front": "How many trial calls are allowed in Half-open?",
+   "back": "A few trial calls; the Content does not give an exact number.",
+   "tag": "states"
+  },
+  {
+   "front": "What happens if trial calls succeed in Half-open?",
+   "back": "The breaker closes.",
+   "tag": "states"
+  },
+  {
+   "front": "What happens if trial calls fail in Half-open?",
+   "back": "The breaker opens again.",
+   "tag": "states"
+  },
+  {
+   "front": "Why must timeouts be used with a circuit breaker?",
+   "back": "So that a slow call counts as a failure.",
+   "tag": "companions"
+  },
+  {
+   "front": "What retry strategy is recommended, and why jitter?",
+   "back": "Retries with exponential backoff and jitter, so clients do not retry in lockstep.",
+   "tag": "companions"
+  },
+  {
+   "front": "What is a bulkhead in this context?",
+   "back": "Separate thread pools per dependency, so one bad dependency cannot use up every thread.",
+   "tag": "companions"
+  },
+  {
+   "front": "Which Java library provides circuit breakers, and what did it replace?",
+   "back": "Resilience4j provides circuit breakers and replaced Netflix Hystrix, which is in maintenance mode.",
+   "tag": "java"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "A breaker has a 50% failure threshold over the last 20 calls. Nine of the last 20 calls failed. Does it open?",
+   "options": [
+    "Yes, because 9 failures is more than 5",
+    "No, because 9 of 20 is 45%, below the 50% threshold",
+    "Yes, because 9 failures is 90% of 10 calls",
+    "No, because the breaker only counts exceptions, not slow calls"
+   ],
+   "correct": 1,
+   "explanation": "9 of 20 is 45%, which is below 50%, so the breaker stays Closed. Option A is wrong because the threshold is a share, not a count. Option C invents a window size of 10. Option D is wrong because timeouts make slow calls count as failures."
+  },
+  {
+   "question": "A breaker opened at time 0 with a 30-second cool-down. A call arrives at 29 seconds. What happens?",
+   "options": [
+    "It is sent to the dependency as a trial call",
+    "It fails immediately because the breaker is still Open",
+    "It is sent to the dependency because Closed resumed",
+    "It waits until the breaker reaches Half-open at 30 seconds"
+   ],
+   "correct": 1,
+   "explanation": "During the cool-down the breaker is Open, so calls fail immediately with a fallback. Trial calls only happen in Half-open, which starts after 30 seconds. Option C is wrong because Closed has not resumed. Option D is wrong because Open does not hold calls; it refuses them."
+  },
+  {
+   "question": "Half-open trial calls succeed. What is the next state?",
+   "options": [
+    "Open, to restart the cool-down",
+    "Half-open again, to allow more trials",
+    "Closed",
+    "Bulkhead"
+   ],
+   "correct": 2,
+   "explanation": "Successful trials close the breaker. Option A describes the failure path. Option B is wrong because Half-open does not repeat on success. Option D is not a state; a bulkhead is a thread-pool isolation technique."
+  },
+  {
+   "question": "A slow dependency responds in 25 seconds, but every call eventually succeeds. Without timeouts, what does the breaker see?",
+   "options": [
+    "Failures, because the calls are slow",
+    "Successes, so it never opens",
+    "Nothing, because the breaker ignores slow calls",
+    "Half-open trials, because slowness triggers Half-open"
+   ],
+   "correct": 1,
+   "explanation": "Without timeouts, a slow call that eventually returns success is counted as a success, so the breaker never opens while threads pile up. Timeouts fix this by turning slow calls into failures. Option A describes the behavior with timeouts. Option C is wrong because the breaker counts outcomes. Option D is wrong because slowness alone does not move the state to Half-open."
+  },
+  {
+   "question": "Five clients all fail at the same moment and retry after exactly 1 second. What problem does this create, and which fix does the Content give?",
+   "options": [
+    "Bulkheads, to isolate thread pools",
+    "Exponential backoff with jitter, so retries are spread out",
+    "A 30-second cool-down, to slow every retry",
+    "Netflix Hystrix, to replace retries"
+   ],
+   "correct": 1,
+   "explanation": "Identical retry timing makes clients retry in lockstep. Exponential backoff with jitter spreads them out. Bulkheads isolate thread pools and do not change retry timing. The 30-second cool-down belongs to the breaker, not to clients. Hystrix is in maintenance mode and is not a retry fix."
+  },
+  {
+   "question": "One dependency is slow and uses all shared worker threads. Which companion pattern addresses this?",
+   "options": [
+    "Bulkheads: separate thread pools per dependency",
+    "Timeouts alone",
+    "Jitter in retries",
+    "Half-open trial calls"
+   ],
+   "correct": 0,
+   "explanation": "Bulkheads give each dependency its own thread pool, so one bad dependency cannot use every thread. Timeouts only convert slow calls to failures and do not isolate threads. Jitter spreads retries in time. Half-open decides recovery and does not isolate threads."
+  },
+  {
+   "question": "In Half-open, one of three trial calls fails. What happens?",
+   "options": [
+    "The breaker stays Half-open until all trials finish",
+    "The breaker closes because most calls succeeded",
+    "The breaker opens again",
+    "The breaker moves to Closed and resets the count"
+   ],
+   "correct": 2,
+   "explanation": "The Content says that if trial calls do not succeed, the breaker opens again. Option A is not in the Content. Option B misreads the rule, since the Content does not use a majority vote. Option D reverses the direction of the transition."
+  },
+  {
+   "question": "An open breaker returns cached data. What is that cached data called in the Content?",
+   "options": [
+    "A fallback",
+    "A bulkhead",
+    "A jitter",
+    "A timeout"
+   ],
+   "correct": 0,
+   "explanation": "The Content describes the fallback as cached data or a default returned while Open. A bulkhead is a thread-pool isolation. Jitter is a randomness added to retries. A timeout is a limit on call duration."
+  },
+  {
+   "question": "Which statement about Java and this pattern is accurate according to the Content?",
+   "options": [
+    "Netflix Hystrix is the recommended current library",
+    "Resilience4j provides circuit breakers and replaced Hystrix, which is in maintenance mode",
+    "Hystrix provides circuit breakers and replaced Resilience4j",
+    "Circuit breakers are only available in Java"
+   ],
+   "correct": 1,
+   "explanation": "The Content states that Resilience4j provides circuit breakers and replaced Netflix Hystrix, which is in maintenance mode. Option A reverses that. Option C reverses the replacement. Option D goes beyond the Content, which only mentions Java."
+  },
+  {
+   "question": "A breaker opened after a 50% failure rate. The team lowers the cool-down from 30 seconds to 5 seconds. What does this change?",
+   "options": [
+    "How long the breaker stays Open before trial calls begin",
+    "How many calls are in the sliding window",
+    "The failure threshold of 50%",
+    "The number of bulkheads"
+   ],
+   "correct": 0,
+   "explanation": "The cool-down controls how long Open lasts before Half-open starts. The window size is the 20 calls, the threshold is 50%, and bulkheads are separate thread pools. Changing the cool-down does not affect those values."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Circuit Breaker vs Plain Calls",
+   "headers": [
+    "Aspect",
+    "Plain calls",
+    "Circuit breaker"
+   ],
+   "rows": [
+    {
+     "aspect": "Behavior when dependency is failing",
+     "values": [
+      "Callers keep waiting and holding threads",
+      "Calls fail immediately while Open"
+     ],
+     "winner": 1,
+     "winner_note": "Failing fast frees threads and stops spread"
+    },
+    {
+     "aspect": "Recovery detection",
+     "values": [
+      "Every call retries the dependency",
+      "Half-open sends a few trial calls first"
+     ],
+     "winner": 1,
+     "winner_note": "Limits load on a recovering dependency"
+    },
+    {
+     "aspect": "Slow dependency handling",
+     "values": [
+      "Slow calls can hold threads indefinitely",
+      "Slow calls count as failures when timeouts are set"
+     ],
+     "winner": 1,
+     "winner_note": "Timeouts feed the breaker a usable signal"
+    },
+    {
+     "aspect": "Fallback response",
+     "values": [
+      "No built-in fallback",
+      "Cached data or default while Open"
+     ],
+     "winner": 1,
+     "winner_note": "Callers get a response instead of an error wait"
+    },
+    {
+     "aspect": "Complexity",
+     "values": [
+      "Simple code path",
+      "Extra states, thresholds, and timers"
+     ],
+     "winner": 0,
+     "winner_note": "Plain calls are simpler to reason about"
+    },
+    {
+     "aspect": "Protection from a single bad dependency",
+     "values": [
+      "Shared threads can be exhausted",
+      "Breaker alone does not isolate threads"
+     ],
+     "winner": -1,
+     "winner_note": "Neither solves it alone; bulkheads are needed"
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "A dependency fails often and calls pile up on threads",
+    "recommendation": "Use a circuit breaker with a fallback",
+    "reason": "Open state stops the pile-up and returns a fallback immediately",
+    "color": "amber"
+   },
+   {
+    "scenario": "Calls to a dependency sometimes take far too long",
+    "recommendation": "Set timeouts so slow calls count as failures",
+    "reason": "The breaker only reacts to failures it can see",
+    "color": "blue"
+   },
+   {
+    "scenario": "Retries from many clients arrive at the same instant",
+    "recommendation": "Use exponential backoff with jitter",
+    "reason": "Jitter prevents clients from retrying in lockstep",
+    "color": "green"
+   },
+   {
+    "scenario": "One dependency can consume all shared worker threads",
+    "recommendation": "Give each dependency its own thread pool (bulkhead)",
+    "reason": "Isolation keeps a single bad dependency from exhausting every thread",
+    "color": "purple"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Closed",
+    "description": "The normal state where calls pass through and failures are counted against a threshold.",
+    "color": "blue"
+   },
+   {
+    "concept": "Open",
+    "description": "The state where calls fail immediately without touching the dependency, usually returning a fallback.",
+    "color": "amber"
+   },
+   {
+    "concept": "Half-open",
+    "description": "The probe state where a few trial calls decide whether the breaker closes or opens again.",
+    "color": "purple"
+   },
+   {
+    "concept": "Cool-down",
+    "description": "The wait, for example 30 seconds, before an Open breaker moves to Half-open.",
+    "color": "blue"
+   },
+   {
+    "concept": "Bulkhead",
+    "description": "A separate thread pool per dependency so one bad dependency cannot use every thread.",
+    "color": "green"
+   },
+   {
+    "concept": "Jitter",
+    "description": "Randomness added to exponential backoff so retries do not happen in lockstep.",
+    "color": "green"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A rainy old train station with a lamp-lit clock tower",
+  "rooms": [
+   {
+    "name": "The Ticket Gate",
+    "concepts": [
+     "Closed state",
+     "failure counting"
+    ],
+    "anchor": "The smell of wet wool and the clicking of a turnstile counting every passenger who slips through wrong",
+    "absurd_element": "The turnstile wears a tiny pair of reading glasses and tallies failures on a chalkboard"
+   },
+   {
+    "name": "The Shut Platform Barrier",
+    "concepts": [
+     "Open state",
+     "fallback"
+    ],
+    "anchor": "A cold iron gate humming under your palm, with a handwritten sign offering yesterday's newspaper",
+    "absurd_element": "The gate politely hands every arriving passenger a folded copy of old news instead of a train"
+   },
+   {
+    "name": "The Clock Tower Bell",
+    "concepts": [
+     "cool-down",
+     "Half-open"
+    ],
+    "anchor": "A deep bell that rings every 30 seconds, followed by the tap of one test ticket",
+    "absurd_element": "A single brass pigeon is sent up the stairs as the trial passenger and returns to report"
+   },
+   {
+    "name": "The Platform Pillars",
+    "concepts": [
+     "bulkhead",
+     "timeouts"
+    ],
+    "anchor": "Thick stone pillars, each with its own separate waiting crowd, and a stopwatch ticking on the wall",
+    "absurd_element": "Each pillar has its own private train track, so one stuck train never blocks the others"
+   }
+  ]
+ }
+}

@@ -1,0 +1,461 @@
+{
+ "cheat_sheet": {
+  "one_sentence_summary": "Consistent hashing places servers and keys on a ring so adding or removing one server moves only about 1/N of keys instead of almost all of them.",
+  "bullets": [
+   {
+    "text": "Modulo hashing (key hash mod N) breaks when N changes: almost every key moves, causing a wave of misses.",
+    "emphasis": true
+   },
+   {
+    "text": "On the ring, a key belongs to the first server found clockwise from the key's position.",
+    "emphasis": true
+   },
+   {
+    "text": "Adding a server only moves keys between it and its counter-clockwise neighbor.",
+    "emphasis": true
+   },
+   {
+    "text": "A plain ring spreads load unevenly because servers land at random points.",
+    "emphasis": false
+   },
+   {
+    "text": "Virtual nodes place each physical server on the ring many times (100 to 200 points in the example), which evens out load.",
+    "emphasis": false
+   },
+   {
+    "text": "A bigger machine can take more virtual nodes, so it takes a larger share of keys.",
+    "emphasis": false
+   },
+   {
+    "text": "Replication stores a key on the next R distinct servers clockwise; Amazon Dynamo and Apache Cassandra use this approach.",
+    "emphasis": false
+   },
+   {
+    "text": "Rendezvous hashing needs no ring: score every server with hash(key, server) and pick the highest.",
+    "emphasis": false
+   },
+   {
+    "text": "The rendezvous trade-off: each lookup costs O(N) because every server must be scored.",
+    "emphasis": false
+   }
+  ],
+  "numbers_to_remember": [
+   "1/N: average fraction of keys that move when one server is added",
+   "100 to 200: virtual nodes per physical server (example range)",
+   "R: number of distinct servers a key is replicated to, clockwise",
+   "O(N): per-lookup cost of rendezvous hashing"
+  ],
+  "mental_model": "Picture a clock face with servers as markers. Each key walks clockwise until it hits a marker, so adding one marker only takes over the stretch of keys just behind it."
+ },
+ "mnemonics": [
+  {
+   "type": "acronym",
+   "acronym": "ARC",
+   "expansion": "Adding Relocates Counter-clockwise (only the gap before the new server moves)",
+   "for_concept": "adding one server moves only the keys in its counter-clockwise gap"
+  },
+  {
+   "type": "acronym",
+   "acronym": "VIEW",
+   "expansion": "Virtual Instances Even Workload",
+   "for_concept": "virtual nodes spread each server over many ring points to even out load"
+  },
+  {
+   "type": "acronym",
+   "acronym": "RDS",
+   "expansion": "Replicate Distinct Servers (clockwise)",
+   "for_concept": "a key is stored on the next R distinct servers clockwise"
+  },
+  {
+   "type": "phrase",
+   "phrase": "Walk clockwise to the first server; only the gap moves.",
+   "for_concept": "the owner rule on the ring and why adding a server moves only about 1/N of keys"
+  }
+ ],
+ "story": {
+  "title": "The Reshuffle",
+  "acts": [
+   {
+    "number": 1,
+    "title": "The Reshuffle",
+    "narrative": "A cache runs on N servers. Each key is placed by its hash mod N, which is simple and works fine as long as nothing changes.\n\nThen one server is added. N changes, and nearly every key now maps to a different server. Each lookup that lands on a new home misses, so a wave of misses hits the backend all at once.",
+    "concepts_encoded": [
+     "modulo hashing",
+     "wave of misses"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 2,
+    "title": "The Ring Appears",
+    "narrative": "Instead of mod N, the servers and the keys are placed on a ring of hash values. A key belongs to the first server found clockwise from its position.\n\nNow a new server only claims the keys in the gap between it and its counter-clockwise neighbor. On average that is 1/N of the keys, not almost all of them.",
+    "concepts_encoded": [
+     "ring",
+     "clockwise owner",
+     "1/N movement"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 3,
+    "title": "Uneven Gaps",
+    "narrative": "The ring has a flaw. Servers land at random points, so some gaps are large and some are tiny, and one server can end up with a heavy share of keys.\n\nThe fix is virtual nodes: each physical server is placed on the ring 100 to 200 times. The gaps average out, and a bigger machine can take more virtual nodes than a small one.",
+    "concepts_encoded": [
+     "virtual nodes",
+     "load evenness"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 4,
+    "title": "Copies and Alternatives",
+    "narrative": "Some keys need copies, so each key is stored on the next R distinct servers clockwise. Amazon Dynamo and Apache Cassandra use this approach.\n\nThe team also meets rendezvous hashing, a ring-free alternative: score every server with hash(key, server) and pick the highest. It needs no ring, but each lookup costs O(N).",
+    "concepts_encoded": [
+     "replication R",
+     "rendezvous hashing",
+     "O(N) lookup"
+    ],
+    "is_twist": false
+   },
+   {
+    "number": 5,
+    "title": "The Twist",
+    "narrative": "The owner was never a separate decision. The clockwise walk that finds a key's server is the same walk that finds its copies. The owner is simply the first of R stops, skipping any repeat of a server already chosen.\n\nSo one traversal of the ring answers two questions: where a key lives, and where its backups live. The clockwise walk that seemed like a placement trick was the replication plan all along.",
+    "concepts_encoded": [
+     "key insight: one clockwise walk gives both the owner and the replicas"
+    ],
+    "is_twist": true
+   }
+  ]
+ },
+ "flashcards": [
+  {
+   "front": "With plain modulo hashing (key hash mod N), what happens to most keys when one server is added?",
+   "back": "N changes, so almost every key moves to a different server, causing a wave of misses.",
+   "tag": "modulo"
+  },
+  {
+   "front": "On a consistent hashing ring, which server owns a key?",
+   "back": "The first server found clockwise from the key's position.",
+   "tag": "ring"
+  },
+  {
+   "front": "When one server is added to the ring, which keys move?",
+   "back": "Only keys between the new server and its counter-clockwise neighbor. On average that is 1/N of the keys.",
+   "tag": "ring"
+  },
+  {
+   "front": "Why does a plain ring spread load unevenly?",
+   "back": "Servers land at random points on the ring, so the gaps they own differ in size.",
+   "tag": "virtual nodes"
+  },
+  {
+   "front": "How many ring points do virtual nodes give each physical server in the example?",
+   "back": "100 to 200 points.",
+   "tag": "virtual nodes"
+  },
+  {
+   "front": "What do virtual nodes do for load?",
+   "back": "They place each physical server on the ring many times, which evens out load.",
+   "tag": "virtual nodes"
+  },
+  {
+   "front": "What does a bigger machine get under virtual nodes?",
+   "back": "More virtual nodes, so it takes a larger share of keys.",
+   "tag": "virtual nodes"
+  },
+  {
+   "front": "Where is a key stored for replication on the ring?",
+   "back": "On the next R distinct servers clockwise.",
+   "tag": "replication"
+  },
+  {
+   "front": "Which real systems use next-R-clockwise replication?",
+   "back": "Amazon Dynamo and Apache Cassandra.",
+   "tag": "replication"
+  },
+  {
+   "front": "How does rendezvous hashing pick a server for a key?",
+   "back": "It scores every server with hash(key, server) and picks the highest score.",
+   "tag": "rendezvous"
+  },
+  {
+   "front": "What is the main cost of rendezvous hashing?",
+   "back": "Each lookup costs O(N), because every server must be scored. It needs no ring.",
+   "tag": "rendezvous"
+  },
+  {
+   "front": "What is the purpose of virtual nodes in one sentence?",
+   "back": "To place each physical server on the ring many times so load evens out.",
+   "tag": "virtual nodes"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "Adding one server to a ring of N servers moves, on average, what fraction of keys?",
+   "options": [
+    "All keys",
+    "About 1/N of keys",
+    "Half of all keys",
+    "Only keys that hash exactly onto the new server"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the Content says on average that is 1/N of the keys. 'All keys' is the modulo outcome, not the ring. 'Half of all keys' is not in the Content. 'Only keys that hash exactly onto the new server' is wrong because keys in the gap before the new server move, not just one point."
+  },
+  {
+   "question": "Why do virtual nodes help a plain ring?",
+   "options": [
+    "They remove the need for keys",
+    "They spread each server over many points so load evens out",
+    "They fix N to a constant value",
+    "They make rendezvous lookups O(1)"
+   ],
+   "correct": 1,
+   "explanation": "Correct: placing each server 100 to 200 times on the ring evens out load. The other options are wrong: virtual nodes do not remove keys, do not fix N, and are not a rendezvous feature."
+  },
+  {
+   "question": "Servers sit at hash positions 10, 35 and 70 on the ring. A key sits at position 40. Which server owns the key?",
+   "options": [
+    "The server at 10",
+    "The server at 35",
+    "The server at 70",
+    "No server, the key is unowned"
+   ],
+   "correct": 2,
+   "explanation": "Correct: the owner is the first server found clockwise from the key, which is the server at 70. The server at 35 is counter-clockwise of the key, and the server at 10 is also behind it. Every key has an owner on the ring, so 'unowned' is wrong."
+  },
+  {
+   "question": "Using the same ring (servers at 10, 35, 70; key at 40), a new server joins at position 50. Which keys move?",
+   "options": [
+    "Keys between 35 and 50, including the key at 40",
+    "All keys on the ring",
+    "Keys between 50 and 70",
+    "No keys move"
+   ],
+   "correct": 0,
+   "explanation": "Correct: the new server only takes keys between it and its counter-clockwise neighbor, which is 35. That gap includes the key at 40. 'All keys' is the modulo behavior. Keys between 50 and 70 stay with the server at 70. The Content says some keys always move when a server is added."
+  },
+  {
+   "question": "Replication factor R is 2. Three physical servers A, B and C each have 150 virtual nodes. Walking clockwise from a key, the next points belong to A, A, B, C. Where is the key stored?",
+   "options": [
+    "On A and A",
+    "On A and B",
+    "On A, A and B",
+    "On B and C"
+   ],
+   "correct": 1,
+   "explanation": "Correct: R counts distinct servers, so the second point owned by A is skipped and the key goes to A and B. 'On A and A' ignores the distinct rule. 'On A, A and B' counts A twice. 'On B and C' skips the first owner and is not the next two clockwise."
+  },
+  {
+   "question": "With N servers, how many servers does rendezvous hashing score for each lookup?",
+   "options": [
+    "One",
+    "log N",
+    "N",
+    "N squared"
+   ],
+   "correct": 2,
+   "explanation": "Correct: rendezvous hashing scores every server with hash(key, server), so each lookup costs O(N). 'One' describes a ring lookup, not rendezvous. 'log N' and 'N squared' are not in the Content."
+  },
+  {
+   "question": "Which statement is a real trade-off of rendezvous hashing compared with the ring?",
+   "options": [
+    "It needs a ring to find owners",
+    "Each lookup costs O(N)",
+    "Adding a server moves all keys",
+    "It cannot choose a server"
+   ],
+   "correct": 1,
+   "explanation": "Correct: rendezvous needs no ring, but each lookup costs O(N). The first option is false because rendezvous needs no ring. The third is the modulo behavior. The fourth is false because rendezvous always picks the highest score."
+  },
+  {
+   "question": "A modulo-hashed cache goes from N to N+1 servers. Why does a wave of misses follow?",
+   "options": [
+    "The hash function itself changes",
+    "N changes, so most keys map to different servers",
+    "Each key is copied to two servers",
+    "Virtual nodes are removed"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the Content says adding one server changes N, so almost every key moves to a different server. The hash function is not changed by adding a server. Copying keys is replication, not what causes this miss wave. Virtual nodes are not part of modulo hashing."
+  },
+  {
+   "question": "Which statement about load evenness is supported by the Content?",
+   "options": [
+    "A plain ring is always perfectly even",
+    "Virtual nodes even out load compared with a plain ring",
+    "Virtual nodes make load more uneven",
+    "Server placement does not affect load"
+   ],
+   "correct": 1,
+   "explanation": "Correct: the plain ring is uneven because servers land at random points, and virtual nodes fix this. 'Always perfectly even' contradicts the Content. 'More uneven' and 'does not affect load' are both wrong, since placement is the cause of the unevenness."
+  },
+  {
+   "question": "One server has twice the capacity of another. Which change gives it more load, following the Content?",
+   "options": [
+    "Give it more virtual nodes",
+    "Assign it fewer keys by hand",
+    "Switch it to modulo hashing",
+    "Replicate it R times"
+   ],
+   "correct": 0,
+   "explanation": "Correct: the Content says a bigger machine can take more virtual nodes, which gives it more of the ring. Manual key assignment and switching to modulo are not part of the Content's approach. Replicating a server does not give it more of the load share."
+  }
+ ],
+ "visual_map": {
+  "comparison_table": {
+   "title": "Plain ring vs Ring with virtual nodes",
+   "headers": [
+    "Aspect",
+    "Plain ring",
+    "Ring with virtual nodes"
+   ],
+   "rows": [
+    {
+     "aspect": "Points per server",
+     "values": [
+      "One random point",
+      "100 to 200 points"
+     ],
+     "winner": 1,
+     "winner_note": "Many points spread each server over the ring."
+    },
+    {
+     "aspect": "Load spread",
+     "values": [
+      "Uneven, because servers land at random points",
+      "Evened out across servers"
+     ],
+     "winner": 1,
+     "winner_note": "Virtual nodes fix the uneven load of a plain ring."
+    },
+    {
+     "aspect": "Weight for a bigger machine",
+     "values": [
+      "No weighting described",
+      "Takes more virtual nodes"
+     ],
+     "winner": 1,
+     "winner_note": "More virtual nodes give a bigger machine more load."
+    },
+    {
+     "aspect": "Keys moved when a server is added",
+     "values": [
+      "About 1/N of keys",
+      "About 1/N of keys"
+     ],
+     "winner": -1,
+     "winner_note": "Both use the same clockwise gap rule, so the movement is the same."
+    },
+    {
+     "aspect": "Replica placement",
+     "values": [
+      "Next R distinct servers clockwise",
+      "Next R distinct servers clockwise"
+     ],
+     "winner": -1,
+     "winner_note": "Same rule; the distinct check skips repeated virtual nodes of one server."
+    }
+   ]
+  },
+  "decision_grid": [
+   {
+    "scenario": "A cache adds a server and cannot afford a wave of misses",
+    "recommendation": "Use consistent hashing on a ring",
+    "reason": "Only about 1/N of keys move, instead of almost every key",
+    "color": "amber"
+   },
+   {
+    "scenario": "Servers have different sizes and load must follow capacity",
+    "recommendation": "Use virtual nodes and give bigger machines more of them",
+    "reason": "Virtual nodes even out load and let a bigger machine take more",
+    "color": "blue"
+   },
+   {
+    "scenario": "Each key needs copies on several machines",
+    "recommendation": "Store the key on the next R distinct servers clockwise",
+    "reason": "Amazon Dynamo and Apache Cassandra use this approach",
+    "color": "green"
+   },
+   {
+    "scenario": "You want no ring structure and can accept O(N) lookups",
+    "recommendation": "Use rendezvous hashing",
+    "reason": "Score every server with hash(key, server) and pick the highest",
+    "color": "purple"
+   }
+  ],
+  "key_concepts": [
+   {
+    "concept": "Ring",
+    "description": "A circle of hash values where both servers and keys are placed.",
+    "color": "blue"
+   },
+   {
+    "concept": "Clockwise owner",
+    "description": "A key belongs to the first server found clockwise from its position.",
+    "color": "green"
+   },
+   {
+    "concept": "Virtual node",
+    "description": "One of the many ring points that a single physical server is placed on.",
+    "color": "purple"
+   },
+   {
+    "concept": "Replication R",
+    "description": "A key is stored on the next R distinct servers clockwise.",
+    "color": "amber"
+   },
+   {
+    "concept": "Rendezvous hashing",
+    "description": "A ring-free method that scores every server per key and picks the highest.",
+    "color": "blue"
+   },
+   {
+    "concept": "Modulo hashing",
+    "description": "Key hash mod N, which moves almost every key when N changes.",
+    "color": "amber"
+   }
+  ]
+ },
+ "memory_palace": {
+  "location": "A giant clock tower in a rain-soaked railway station, with brass gears ticking beside an endless circular platform",
+  "rooms": [
+   {
+    "name": "The Clock Face Platform",
+    "concepts": [
+     "ring",
+     "clockwise owner"
+    ],
+    "anchor": "Cold brass rail under your palm, ticking once for each step you take",
+    "absurd_element": "A train whistles clockwise around the dial and stops at the first porter it meets"
+   },
+   {
+    "name": "The Ticket Hall",
+    "concepts": [
+     "replication R",
+     "distinct servers"
+    ],
+    "anchor": "The sharp smell of fresh ink on stamped tickets",
+    "absurd_element": "A parrot stamps each ticket R times but refuses to stamp the same porter twice"
+   },
+   {
+    "name": "The Mirror Lounge",
+    "concepts": [
+     "virtual nodes",
+     "100 to 200 points"
+    ],
+    "anchor": "A humming fluorescent light and endless reflections on every wall",
+    "absurd_element": "Each porter stands in 100 to 200 mirrors at once, all wearing the same name badge"
+   },
+   {
+    "name": "The Rain Garden",
+    "concepts": [
+     "rendezvous hashing",
+     "O(N) lookup"
+    ],
+    "anchor": "Wet grass soaking through your shoes",
+    "absurd_element": "Every server shouts a score into the rain, and the loudest shout wins the key"
+   }
+  ]
+ }
+}

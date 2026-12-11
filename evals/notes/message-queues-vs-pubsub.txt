@@ -1,0 +1,9 @@
+Message queues and publish/subscribe
+
+A message queue delivers each message to exactly one consumer from a group. Producers and consumers are decoupled in time: if consumers are slow or down, messages wait in the queue. Queues fit work distribution, such as resizing uploaded images. Amazon SQS and RabbitMQ queues are examples.
+
+Publish/subscribe delivers each message to every subscriber. A publisher sends an event to a topic and each subscribed service gets its own copy, so new consumers can be added without changing the publisher. Amazon SNS and Google Pub/Sub are examples.
+
+Apache Kafka combines both ideas with a log: messages are kept for a retention period, each consumer group reads the whole topic independently (pub/sub), and within a group each partition is read by only one consumer (queue). Consumers track their position with offsets, so they can replay old messages.
+
+Most systems give at-least-once delivery, which means a message can arrive twice. Consumers should therefore be idempotent. A dead letter queue holds messages that keep failing so they do not block the rest.

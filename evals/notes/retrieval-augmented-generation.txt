@@ -1,0 +1,11 @@
+Retrieval-augmented generation (RAG)
+
+A language model only knows what was in its training data. RAG gives it fresh or private knowledge by retrieving relevant text at question time and putting it in the prompt.
+
+Indexing happens ahead of time: documents are split into chunks (often a few hundred tokens with some overlap), each chunk is turned into an embedding vector, and the vectors are stored in a vector database.
+
+At question time the question is embedded, the most similar chunks are found (for example by cosine similarity), and the model is asked to answer using only those chunks, ideally citing them.
+
+Retrieval quality decides answer quality. Hybrid search combines vector similarity with keyword search (BM25), which helps with exact terms such as product codes. A reranker model can reorder the top results before they reach the model. Access control should filter chunks before retrieval so users never see documents they are not allowed to read.
+
+RAG is usually evaluated on three questions: did retrieval find the right context, is the answer supported by that context (faithfulness), and does the answer address the question.
